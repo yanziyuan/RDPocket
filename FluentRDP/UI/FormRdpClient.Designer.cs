@@ -51,7 +51,7 @@ namespace FluentRDP.UI
             lbRdp.Name = "lbRdp";
             lbRdp.Size = new Size(264, 80);
             lbRdp.TabIndex = 4;
-            lbRdp.Text = "RDP client";
+            lbRdp.Text = "远程桌面客户端";
             lbRdp.TextAlign = ContentAlignment.MiddleCenter;
             lbRdp.Visible = false;
             // 
@@ -103,7 +103,7 @@ namespace FluentRDP.UI
             btnConnect.Name = "btnConnect";
             btnConnect.Size = new Size(130, 34);
             btnConnect.TabIndex = 1;
-            btnConnect.Text = "Connect";
+            btnConnect.Text = "连接";
             btnConnect.UseVisualStyleBackColor = false;
             btnConnect.Click += btnConnect_Click;
             // 
@@ -119,7 +119,7 @@ namespace FluentRDP.UI
             btnSettings.Name = "btnSettings";
             btnSettings.Size = new Size(110, 34);
             btnSettings.TabIndex = 2;
-            btnSettings.Text = "Settings";
+            btnSettings.Text = "设置";
             btnSettings.UseVisualStyleBackColor = false;
             btnSettings.Click += btnSettings_Click;
             // 
@@ -142,7 +142,7 @@ namespace FluentRDP.UI
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(200, 50);
             btnCancel.TabIndex = 4;
-            btnCancel.Text = "Cancel";
+            btnCancel.Text = "取消";
             btnCancel.UseVisualStyleBackColor = true;
             btnCancel.Visible = false;
             btnCancel.Click += btnCancel_Click;
@@ -155,7 +155,7 @@ namespace FluentRDP.UI
             lbConnecting.Name = "lbConnecting";
             lbConnecting.Size = new Size(940, 53);
             lbConnecting.TabIndex = 3;
-            lbConnecting.Text = "Connecting...";
+            lbConnecting.Text = "正在连接...";
             lbConnecting.TextAlign = ContentAlignment.MiddleCenter;
             lbConnecting.Visible = false;
             // 

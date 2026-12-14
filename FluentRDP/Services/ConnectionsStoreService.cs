@@ -65,6 +65,12 @@ internal static class ConnectionsStoreService
         public string? EncryptedPassword { get; set; }
         public DateTime LastConnected { get; set; }
         public WindowSettings? Window { get; set; }
+
+        /// <summary>
+        /// Full set of RDP parameters stored as name/value pairs, so no
+        /// separate .rdp files are needed any more.
+        /// </summary>
+        public Dictionary<string, string>? Settings { get; set; }
     }
 
     /// <summary>

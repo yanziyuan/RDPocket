@@ -17,6 +17,7 @@ public partial class FormSettings : Form
 {
     private readonly Size _currentRdpSize;
     private static readonly List<Size> _displayResolutions = Interop.GetAvailableDisplayResolutions();
+    private bool _passwordLoaded;
 
     internal ApplicationSettings UpdatedSettings { get; private set; }
 
@@ -35,23 +36,23 @@ public partial class FormSettings : Form
 
     private void InitializeEnumComboBoxes()
     {
-        cmbKeyboardMode.Items.Add(new ComboBoxItem<KeyboardMode?>(KeyboardMode.OnLocalComputer, "On Local Computer"));
-        cmbKeyboardMode.Items.Add(new ComboBoxItem<KeyboardMode?>(KeyboardMode.OnRemoteComputer, "On Remote Computer"));
-        cmbKeyboardMode.Items.Add(new ComboBoxItem<KeyboardMode?>(KeyboardMode.InFullScreenOnly, "In Full Screen Only"));
+        cmbKeyboardMode.Items.Add(new ComboBoxItem<KeyboardMode?>(KeyboardMode.OnLocalComputer, "本地计算机"));
+        cmbKeyboardMode.Items.Add(new ComboBoxItem<KeyboardMode?>(KeyboardMode.OnRemoteComputer, "远程计算机"));
+        cmbKeyboardMode.Items.Add(new ComboBoxItem<KeyboardMode?>(KeyboardMode.InFullScreenOnly, "仅全屏时"));
         cmbKeyboardMode.SelectedIndex = 0;
 
-        cmbAudioMode.Items.Add(new ComboBoxItem<AudioPlaybackMode?>(AudioPlaybackMode.PlayOnLocal, "Play on Local"));
-        cmbAudioMode.Items.Add(new ComboBoxItem<AudioPlaybackMode?>(AudioPlaybackMode.PlayOnRemote, "Play on Remote"));
-        cmbAudioMode.Items.Add(new ComboBoxItem<AudioPlaybackMode?>(AudioPlaybackMode.DoNotPlay, "Do Not Play"));
+        cmbAudioMode.Items.Add(new ComboBoxItem<AudioPlaybackMode?>(AudioPlaybackMode.PlayOnLocal, "在本地播放"));
+        cmbAudioMode.Items.Add(new ComboBoxItem<AudioPlaybackMode?>(AudioPlaybackMode.PlayOnRemote, "在远程播放"));
+        cmbAudioMode.Items.Add(new ComboBoxItem<AudioPlaybackMode?>(AudioPlaybackMode.DoNotPlay, "不播放"));
         cmbAudioMode.SelectedIndex = 0;
 
-        cmbRedirectAudioCapture.Items.Add(new ComboBoxItem<bool?>(false, "Do not record"));
-        cmbRedirectAudioCapture.Items.Add(new ComboBoxItem<bool?>(true, "Record from this computer"));
+        cmbRedirectAudioCapture.Items.Add(new ComboBoxItem<bool?>(false, "不录制"));
+        cmbRedirectAudioCapture.Items.Add(new ComboBoxItem<bool?>(true, "从本机录制"));
         cmbRedirectAudioCapture.SelectedIndex = 0;
 
-        cmbScreenMode.Items.Add(new ComboBoxItem<ScreenModeOption>(ScreenModeOption.Windowed, "Windowed"));
-        cmbScreenMode.Items.Add(new ComboBoxItem<ScreenModeOption>(ScreenModeOption.FullScreen, "Full Screen"));
-        cmbScreenMode.Items.Add(new ComboBoxItem<ScreenModeOption>(ScreenModeOption.UseAllMonitors, "Use All Monitors"));
+        cmbScreenMode.Items.Add(new ComboBoxItem<ScreenModeOption>(ScreenModeOption.Windowed, "窗口"));
+        cmbScreenMode.Items.Add(new ComboBoxItem<ScreenModeOption>(ScreenModeOption.FullScreen, "全屏"));
+        cmbScreenMode.Items.Add(new ComboBoxItem<ScreenModeOption>(ScreenModeOption.UseAllMonitors, "使用所有显示器"));
         cmbScreenMode.SelectedIndex = 0;
 
         var resolutionsWidths = _displayResolutions.Select(res => res.Width).Distinct().ToList();
@@ -61,7 +62,7 @@ public partial class FormSettings : Form
         foreach (var height in resolutionsHeights)
             cmbHeight.Items.Add(new ComboBoxItem<int>(height, height.ToString()));
 
-        cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(null, "Same as host"));
+        cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(null, "与主机相同"));
         cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(100, "100%"));
         cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(125, "125%"));
         cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(150, "150%"));
@@ -73,24 +74,24 @@ public partial class FormSettings : Form
         cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(500, "500%"));
         cmbScaleFactor.SelectedIndex = 0;
 
-        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(15, "High Color (15 bit)"));
-        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(16, "High Color (16 bit)"));
-        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(24, "True Color (24 bit)"));
-        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(32, "Highest Quality (32 bit)"));
+        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(15, "增强色（15 位）"));
+        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(16, "增强色（16 位）"));
+        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(24, "真彩色（24 位）"));
+        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(32, "最高质量（32 位）"));
         cmbColorDepth.SelectedIndex = 0;
 
-        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.ConnectWithoutWarning, "Connect Without Warning"));
-        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.DoNotConnect, "Do Not Connect"));
-        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.WarnUser, "Warn User"));
-        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.NoRequirement, "No Requirement"));
+        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.ConnectWithoutWarning, "连接时不警告"));
+        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.DoNotConnect, "不连接"));
+        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.WarnUser, "警告用户"));
+        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.NoRequirement, "无要求"));
         cmbAuthenticationLevel.SelectedIndex = 0;
     }
 
     private void LoadConnectionSettingsToUi(ConnectionSettings settings)
     {
-        Text = UpdatedSettings.RdpFilePath != null
-            ? $"Settings ({Path.GetFileName(UpdatedSettings.RdpFilePath)}) - RDPocket"
-            : "Settings - RDPocket";
+        Text = string.IsNullOrEmpty(settings.Alias)
+            ? "设置 - RDPocket"
+            : $"设置（{settings.Alias}）- RDPocket";
 
         var recentConnections = RecentConnectionsService.LoadAll()
             .OrderByDescending(x => x.LastConnected)
@@ -119,8 +120,14 @@ public partial class FormSettings : Form
         cmbHostname.Text = settings.Hostname ?? string.Empty;
         tbAlias.Text = settings.Alias ?? string.Empty;
         cmbUsername.Text = settings.Username.CombineUsernameAndDomain(settings.Domain) ?? string.Empty;
+
+        _passwordLoaded = !string.IsNullOrWhiteSpace(settings.Password);
+        tbPassword.Text = settings.Password ?? string.Empty;
+        chkSavePassword.Checked = _passwordLoaded;
+        chkSavePassword.Enabled = !string.IsNullOrWhiteSpace(cmbHostname.Text) &&
+                                  !string.IsNullOrWhiteSpace(cmbUsername.Text);
+
         chkEnableCredSsp.CheckState = GetCheckState(settings.EnableCredSsp);
-        UpdateSavedCredentialHints();
 
         SetComboBoxValue(cmbKeyboardMode, settings.KeyboardMode);
         SetComboBoxValue(cmbAudioMode, settings.AudioPlaybackMode);
@@ -159,7 +166,7 @@ public partial class FormSettings : Form
         var (username, domain) = cmbUsername.Text.ParseUsernameAndDomain();
         updatedConnectionSettings.Username = string.IsNullOrWhiteSpace(username) ? null : username;
         updatedConnectionSettings.Domain = string.IsNullOrWhiteSpace(domain) ? null : domain;
-        updatedConnectionSettings.Password = string.IsNullOrWhiteSpace(tbPassword.Text) ? updatedConnectionSettings.Password : tbPassword.Text;
+        updatedConnectionSettings.Password = string.IsNullOrWhiteSpace(tbPassword.Text) ? null : tbPassword.Text;
         updatedConnectionSettings.EnableCredSsp = GetBoolValue(chkEnableCredSsp.CheckState);
 
         updatedConnectionSettings.KeyboardMode = GetComboBoxValue<KeyboardMode?>(cmbKeyboardMode);
@@ -236,7 +243,6 @@ public partial class FormSettings : Form
         if (comboBox.SelectedItem is ComboBoxItem<T> item)
             return item.Value;
         return default;
-
     }
 
     private static void SetComboBoxValue<T>(ComboBox comboBox, T value)
@@ -249,63 +255,17 @@ public partial class FormSettings : Form
         comboBox.SelectedIndex = Math.Max(0, indexToSelect);
     }
 
-    private void UpdateSavedCredentialHints()
+    private void UpdateSavePasswordState()
     {
-        var usernameIsEmpty = string.IsNullOrWhiteSpace(cmbUsername.Text);
-        var savedUsername = RdpCredentialService.CredentialsExist(cmbHostname.Text);
-        var savedCredentialsExists = savedUsername != null;
-        if (usernameIsEmpty && savedCredentialsExists)
-            using (new TextChangedEventSuppressor(cmbUsername, cmbUsername_TextChanged))
-                cmbUsername.Text = savedUsername;
-
-        var credentialsToSaveAvailable = !string.IsNullOrWhiteSpace(cmbHostname.Text) && !string.IsNullOrWhiteSpace(cmbUsername.Text);
-        lbCredentialSave.Text = savedCredentialsExists ? "Update" : "Save";
-        lbCredentialSave.Visible = credentialsToSaveAvailable;
-        lbCredentialRemove.Visible = savedCredentialsExists;
-    }
-
-    private void SaveSettingsToRdpFile(bool saveAs)
-    {
-        var connectionSettings = GetConnectionSettingsFromUi();
-        var rdpFilePath = UpdatedSettings.RdpFilePath;
-        var rdpFileNotExists = !File.Exists(UpdatedSettings.RdpFilePath);
-
-        if (saveAs || rdpFileNotExists)
-        {
-            using var saveFileDialog = new SaveFileDialog();
-            saveFileDialog.Filter = "RDP Files (*.rdp)|*.rdp|All Files (*.*)|*.*";
-            saveFileDialog.DefaultExt = "rdp";
-            saveFileDialog.InitialDirectory = Path.GetDirectoryName(rdpFilePath);
-            saveFileDialog.FileName = Path.GetFileName(rdpFilePath);
-            saveFileDialog.Title = "Export RDP File";
-
-            if (saveFileDialog.ShowDialog(this) != DialogResult.OK)
-                return;
-
-            UpdatedSettings.RdpFilePath = saveFileDialog.FileName;
-        }
-
-        RdpFileService.SaveToFile(connectionSettings, UpdatedSettings.RdpFilePath!);
-
-        // Mirror the human-facing fields into the encrypted vault (alias, account,
-        // password) so the startup cards and auto-fill stay in sync.
-        if (!string.IsNullOrWhiteSpace(connectionSettings.Hostname))
-        {
-            ConnectionsStoreService.Upsert(connectionSettings.Hostname, record =>
-            {
-                record.Alias = connectionSettings.Alias;
-                record.Username = connectionSettings.Username;
-                record.Domain = connectionSettings.Domain;
-                record.LastConnected = DateTime.Now;
-                if (!string.IsNullOrWhiteSpace(connectionSettings.Password))
-                    record.EncryptedPassword = ConnectionsStoreService.Encrypt(connectionSettings.Password);
-            });
-        }
+        var hasHost = !string.IsNullOrWhiteSpace(cmbHostname.Text);
+        var hasUser = !string.IsNullOrWhiteSpace(cmbUsername.Text);
+        chkSavePassword.Enabled = hasHost && hasUser;
+        if (!hasHost || !hasUser)
+            chkSavePassword.Checked = false;
     }
 
     private static bool AllowDigitsOnly(char keyChar)
     {
-        // backspace, delete, arrows via KeyDown, etc.
         var isControlKey = char.IsControl(keyChar);
         var isDigit = char.IsDigit(keyChar);
         return !isControlKey && !isDigit;
@@ -324,7 +284,6 @@ public partial class FormSettings : Form
             return;
         }
 
-        // preserve caret position as well as possible
         var selStart = Math.Max(0, combobox.SelectionStart);
         combobox.Text = filtered;
         combobox.SelectionStart = Math.Min(filtered.Length, selStart);
@@ -359,7 +318,6 @@ public partial class FormSettings : Form
 
         RecentConnectionsService.Remove(selectedItem.Value.Hostname);
         cmbHostname.Items.Remove(selectedItem);
-        UpdateSavedCredentialHints();
     }
 
     private void ChangeColor()
@@ -387,9 +345,6 @@ public partial class FormSettings : Form
     private void cmbHeight_TextChanged(object sender, EventArgs e)
         => AllowDigitsOnly(sender as ComboBox);
 
-    private void btnSaveAs_Click(object sender, EventArgs e)
-        => SaveSettingsToRdpFile(true);
-
     private void chkAutoResize_CheckedChanged(object sender, EventArgs e)
     {
         if (chkAutoResize.Checked)
@@ -404,39 +359,20 @@ public partial class FormSettings : Form
             chkAutoResize.Checked = false;
     }
 
-    private void btnSave_Click(object sender, EventArgs e)
-        => SaveSettingsToRdpFile(saveAs: false);
-
     private void cmbHostname_TextChanged(object? sender, EventArgs e)
     {
         if (!cmbHostname.DroppedDown)
-            UpdateSavedCredentialHints();
+            UpdateSavePasswordState();
     }
 
     private void cmbUsername_TextChanged(object? sender, EventArgs e)
     {
         if (!cmbUsername.DroppedDown)
-            UpdateSavedCredentialHints();
-    }
-
-    private void lbCredentialSave_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-    {
-        var password = string.IsNullOrWhiteSpace(tbPassword.Text) ? UpdatedSettings.Connection.Password : tbPassword.Text;
-        var (username, domain) = cmbUsername.Text.ParseUsernameAndDomain();
-        RdpCredentialService.SaveCredentials(cmbHostname.Text, cmbUsername.Text, password, tbAlias.Text, domain);
-        UpdatedSettings.Connection.Password = password;
-        UpdateSavedCredentialHints();
-    }
-
-    private void lbCredentialRemove_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-    {
-        RdpCredentialService.RemoveCredentials(cmbHostname.Text);
-        UpdateSavedCredentialHints();
+            UpdateSavePasswordState();
     }
 
     private void cmbHostname_SelectionChangeCommitted(object sender, EventArgs e)
     {
-        UpdatedSettings.RdpFilePath = null;
         if (cmbHostname.SelectedItem is ComboBoxItem<ConnectionSettings> item)
             LoadConnectionSettingsToUi(item.Value);
     }
@@ -456,25 +392,30 @@ public partial class FormSettings : Form
 
     private void FormSettings_FormClosing(object sender, FormClosingEventArgs e)
     {
+        // Cancel: discard everything.
         if (DialogResult == DialogResult.Cancel)
             return;
 
         var connectionSettings = GetConnectionSettingsFromUi();
-        if (connectionSettings.IsValid())
+        if (!connectionSettings.IsValid())
         {
-            UpdatedSettings.Connection = GetConnectionSettingsFromUi();
+            var validationErrors = connectionSettings.Validate();
+            var errorMessage = $"""
+                连接设置无效，原因如下：
+
+                {string.Join(Environment.NewLine, validationErrors.Select(err => $"- {err}"))}
+                """;
+
+            MessageBox.Show(this, errorMessage, "连接设置无效", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            e.Cancel = true;
             return;
         }
 
-        var validationErrors = connectionSettings.Validate();
-        var errorMessage = $"""
-            The connection settings are invalid for the following reasons:
-
-            {string.Join(Environment.NewLine, validationErrors.Select(err => $"- {err}"))}
-            """;
-
-        MessageBox.Show(this, errorMessage, "Invalid Connection Settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        e.Cancel = true;
+        // Apply the edited settings and persist everything to the vault. Other
+        // settings are always saved; the password is saved only when checked.
+        UpdatedSettings.Connection = connectionSettings;
+        if (!string.IsNullOrWhiteSpace(connectionSettings.Hostname))
+            RecentConnectionsService.AddOrUpdate(connectionSettings, chkSavePassword.Checked);
     }
 
     private void panelBadgeColor_Click(object sender, EventArgs e)

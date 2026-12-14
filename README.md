@@ -17,6 +17,8 @@ RDP client with live window resizing, a local encrypted connection vault, and pe
 - **Per-machine window memory** — each machine remembers its own size and position; the picker remembers its own too. No forced maximize when connecting.
 - **Port support** — `host:port` and `[IPv6]:port` are accepted everywhere, including the credentials vault.
 - **One-time migration** — settings created by earlier FluentRDP-based builds are migrated automatically on first launch.
+- **No `.rdp` files** — the settings dialog saves everything into the vault; a new "保存密码" (Save password) checkbox controls whether the password is stored. All other settings are always saved.
+- **Chinese UI** — the settings dialog and connection picker are fully localized in Simplified Chinese.
 
 ## Features inherited from FluentRDP
 

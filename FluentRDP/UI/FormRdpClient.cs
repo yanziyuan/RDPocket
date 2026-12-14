@@ -91,7 +91,7 @@ public partial class FormRdpClient : Form
         ApplyWindowSettingsFor(_activeWindowHostname);
 
         panelStartup.Visible = false;
-        ShowConnectingMessage($"Connecting to {_appSettings.Connection.Hostname}...");
+        ShowConnectingMessage($"正在连接 {_appSettings.Connection.Hostname}...");
         _rdpService.Connect(_appSettings.Connection);
     }
 
@@ -176,9 +176,9 @@ public partial class FormRdpClient : Form
         _rdpService.Reconnect(_appSettings.Connection);
         _formSizeEnforcementService.IsActive = _appSettings.Connection.AutoResize == true;
 
-        if (_rdpService.IsConnected)
-            RecentConnectionsService.AddOrUpdate(_appSettings.Connection);
-
+        // Settings are persisted by the dialog itself (including the password
+        // choice), so no extra save here — it would re-enable a password the
+        // user just chose not to store.
         UpdateWindowTitle();
         UpdateBadgeIcon();
 
@@ -493,8 +493,8 @@ public partial class FormRdpClient : Form
         {
             var empty = new Label
             {
-                Text = "No saved connections yet.\nUse Settings to add a machine, then connect here.",
-                Font = new Font("Segoe UI", 10F),
+                Text = "还没有保存的连接。\n请点“设置”添加远程机器，然后在这里连接。",
+                Font = new Font("Microsoft YaHei", 10F),
                 ForeColor = Color.FromArgb(120, 128, 145),
                 AutoSize = true,
                 Margin = new Padding(12, 24, 12, 12),

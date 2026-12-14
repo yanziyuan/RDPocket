@@ -123,6 +123,45 @@ internal static class RdpFileService
         File.WriteAllLines(filePath, rdpLines, Encoding.Unicode);
     }
 
+    /// <summary>
+    /// Converts a full ConnectionSettings object into a plain name/value map
+    /// that can be stored inside the connection vault.
+    /// </summary>
+    internal static Dictionary<string, string> ToSettingsDictionary(ConnectionSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var mapping in _connectionToRdpFileMappings)
+        {
+            var rdpValue = mapping.Property.GetValue(settings, null).ToRdpValue();
+            if (!string.IsNullOrWhiteSpace(rdpValue))
+                result[mapping.RdpName] = rdpValue;
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Applies a vault name/value map back onto a ConnectionSettings object.
+    /// </summary>
+    internal static void ApplySettingsDictionary(ConnectionSettings settings, Dictionary<string, string>? values)
+    {
+        if (values == null)
+            return;
+
+        foreach (var mapping in _connectionToRdpFileMappings)
+        {
+            var entry = values.FirstOrDefault(
+                kv => string.Equals(kv.Key, mapping.RdpName, StringComparison.OrdinalIgnoreCase));
+            if (entry.Key == null)
+                continue;
+
+            var settingValue = entry.Value.ToSettingValue(mapping.Property.PropertyType);
+            if (settingValue != null)
+                mapping.Property.SetValue(settings, settingValue, null);
+        }
+    }
+
     private static string GetRdpType(Type propertyType)
     {
         var underlyingType = Nullable.GetUnderlyingType(propertyType) ?? propertyType;

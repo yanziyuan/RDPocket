@@ -61,19 +61,15 @@ namespace FluentRDP.UI
             lblWidthHeight = new System.Windows.Forms.Label();
             grpConnection = new System.Windows.Forms.GroupBox();
             cmbUsername = new System.Windows.Forms.ComboBox();
-            lbCredentials = new System.Windows.Forms.Label();
             tbPassword = new System.Windows.Forms.TextBox();
             lblPassword = new System.Windows.Forms.Label();
-            lbCredentialRemove = new System.Windows.Forms.LinkLabel();
             cmbHostname = new System.Windows.Forms.ComboBox();
             chkEnableCredSsp = new System.Windows.Forms.CheckBox();
-            lbCredentialSave = new System.Windows.Forms.LinkLabel();
             lblUsername = new System.Windows.Forms.Label();
             lblHostname = new System.Windows.Forms.Label();
             lblAlias = new System.Windows.Forms.Label();
             tbAlias = new System.Windows.Forms.TextBox();
-            btnSaveAs = new System.Windows.Forms.Button();
-            btnSave = new System.Windows.Forms.Button();
+            chkSavePassword = new System.Windows.Forms.CheckBox();
             btnCancel = new System.Windows.Forms.Button();
             grpExperience = new System.Windows.Forms.GroupBox();
             tbBadgeColor = new System.Windows.Forms.TextBox();
@@ -106,7 +102,7 @@ namespace FluentRDP.UI
             lblKeyboardMode.Name = "lblKeyboardMode";
             lblKeyboardMode.Size = new System.Drawing.Size(85, 15);
             lblKeyboardMode.TabIndex = 0;
-            lblKeyboardMode.Text = "Windows keys:";
+            lblKeyboardMode.Text = "Windows 键：";
             // 
             // cmbRedirectAudioCapture
             // 
@@ -124,7 +120,7 @@ namespace FluentRDP.UI
             lblRedirectAudioCapture.Name = "lblRedirectAudioCapture";
             lblRedirectAudioCapture.Size = new System.Drawing.Size(73, 15);
             lblRedirectAudioCapture.TabIndex = 4;
-            lblRedirectAudioCapture.Text = "Audio input:";
+            lblRedirectAudioCapture.Text = "音频输入：";
             // 
             // cmbAudioMode
             // 
@@ -142,7 +138,7 @@ namespace FluentRDP.UI
             lblAudioPlaybackMode.Name = "lblAudioPlaybackMode";
             lblAudioPlaybackMode.Size = new System.Drawing.Size(57, 15);
             lblAudioPlaybackMode.TabIndex = 2;
-            lblAudioPlaybackMode.Text = "Playback:";
+            lblAudioPlaybackMode.Text = "播放：";
             // 
             // tbRedirectDrives
             // 
@@ -158,7 +154,7 @@ namespace FluentRDP.UI
             lblRedirectDrives.Name = "lblRedirectDrives";
             lblRedirectDrives.Size = new System.Drawing.Size(72, 15);
             lblRedirectDrives.TabIndex = 6;
-            lblRedirectDrives.Text = "Local drives:";
+            lblRedirectDrives.Text = "本地驱动器：";
             // 
             // grpServerAuthentication
             // 
@@ -169,7 +165,7 @@ namespace FluentRDP.UI
             grpServerAuthentication.Size = new System.Drawing.Size(326, 61);
             grpServerAuthentication.TabIndex = 4;
             grpServerAuthentication.TabStop = false;
-            grpServerAuthentication.Text = "Server authentication";
+            grpServerAuthentication.Text = "服务器身份验证";
             // 
             // lblAuthenticationLevel
             // 
@@ -178,7 +174,7 @@ namespace FluentRDP.UI
             lblAuthenticationLevel.Name = "lblAuthenticationLevel";
             lblAuthenticationLevel.Size = new System.Drawing.Size(100, 15);
             lblAuthenticationLevel.TabIndex = 0;
-            lblAuthenticationLevel.Text = "Invalid certificate:";
+            lblAuthenticationLevel.Text = "证书无效时：";
             // 
             // cmbAuthenticationLevel
             // 
@@ -207,7 +203,7 @@ namespace FluentRDP.UI
             grpRedirection.Size = new System.Drawing.Size(326, 220);
             grpRedirection.TabIndex = 1;
             grpRedirection.TabStop = false;
-            grpRedirection.Text = "Redirection";
+            grpRedirection.Text = "重定向";
             // 
             // chkRedirectSmartCards
             // 
@@ -216,7 +212,7 @@ namespace FluentRDP.UI
             chkRedirectSmartCards.Name = "chkRedirectSmartCards";
             chkRedirectSmartCards.Size = new System.Drawing.Size(133, 19);
             chkRedirectSmartCards.TabIndex = 10;
-            chkRedirectSmartCards.Text = "Redirect smart cards";
+            chkRedirectSmartCards.Text = "重定向智能卡";
             chkRedirectSmartCards.UseVisualStyleBackColor = true;
             // 
             // chkRedirectPrinters
@@ -226,7 +222,7 @@ namespace FluentRDP.UI
             chkRedirectPrinters.Name = "chkRedirectPrinters";
             chkRedirectPrinters.Size = new System.Drawing.Size(112, 19);
             chkRedirectPrinters.TabIndex = 9;
-            chkRedirectPrinters.Text = "Redirect printers";
+            chkRedirectPrinters.Text = "重定向打印机";
             chkRedirectPrinters.UseVisualStyleBackColor = true;
             // 
             // chkRedirectClipboard
@@ -236,7 +232,7 @@ namespace FluentRDP.UI
             chkRedirectClipboard.Name = "chkRedirectClipboard";
             chkRedirectClipboard.Size = new System.Drawing.Size(122, 19);
             chkRedirectClipboard.TabIndex = 8;
-            chkRedirectClipboard.Text = "Redirect clipboard";
+            chkRedirectClipboard.Text = "重定向剪贴板";
             chkRedirectClipboard.UseVisualStyleBackColor = true;
             // 
             // grpDisplay
@@ -261,7 +257,7 @@ namespace FluentRDP.UI
             grpDisplay.Size = new System.Drawing.Size(326, 212);
             grpDisplay.TabIndex = 2;
             grpDisplay.TabStop = false;
-            grpDisplay.Text = "Display";
+            grpDisplay.Text = "显示";
             // 
             // cmbHeight
             // 
@@ -280,7 +276,7 @@ namespace FluentRDP.UI
             lblSizing.Name = "lblSizing";
             lblSizing.Size = new System.Drawing.Size(78, 15);
             lblSizing.TabIndex = 6;
-            lblSizing.Text = "Screen sizing:";
+            lblSizing.Text = "屏幕缩放：";
             // 
             // cmbWidth
             // 
@@ -299,7 +295,7 @@ namespace FluentRDP.UI
             chkEnableBitmapPersistence.Name = "chkEnableBitmapPersistence";
             chkEnableBitmapPersistence.Size = new System.Drawing.Size(164, 19);
             chkEnableBitmapPersistence.TabIndex = 14;
-            chkEnableBitmapPersistence.Text = "Enable bitmap persistence";
+            chkEnableBitmapPersistence.Text = "启用位图缓存";
             chkEnableBitmapPersistence.UseVisualStyleBackColor = true;
             // 
             // chkEnableCompression
@@ -309,7 +305,7 @@ namespace FluentRDP.UI
             chkEnableCompression.Name = "chkEnableCompression";
             chkEnableCompression.Size = new System.Drawing.Size(132, 19);
             chkEnableCompression.TabIndex = 13;
-            chkEnableCompression.Text = "Enable compression";
+            chkEnableCompression.Text = "启用压缩";
             chkEnableCompression.UseVisualStyleBackColor = true;
             // 
             // lblScreenMode
@@ -319,7 +315,7 @@ namespace FluentRDP.UI
             lblScreenMode.Name = "lblScreenMode";
             lblScreenMode.Size = new System.Drawing.Size(79, 15);
             lblScreenMode.TabIndex = 0;
-            lblScreenMode.Text = "Screen Mode:";
+            lblScreenMode.Text = "屏幕模式：";
             // 
             // chkAutoResize
             // 
@@ -328,7 +324,7 @@ namespace FluentRDP.UI
             chkAutoResize.Name = "chkAutoResize";
             chkAutoResize.Size = new System.Drawing.Size(84, 19);
             chkAutoResize.TabIndex = 7;
-            chkAutoResize.Text = "Auto resize";
+            chkAutoResize.Text = "自动调整大小";
             chkAutoResize.UseVisualStyleBackColor = true;
             chkAutoResize.CheckedChanged += chkAutoResize_CheckedChanged;
             // 
@@ -348,7 +344,7 @@ namespace FluentRDP.UI
             chkSmartSizing.Name = "chkSmartSizing";
             chkSmartSizing.Size = new System.Drawing.Size(90, 19);
             chkSmartSizing.TabIndex = 8;
-            chkSmartSizing.Text = "Smart sizing";
+            chkSmartSizing.Text = "智能缩放";
             chkSmartSizing.UseVisualStyleBackColor = true;
             chkSmartSizing.CheckedChanged += chkSmartSizing_CheckedChanged;
             // 
@@ -368,7 +364,7 @@ namespace FluentRDP.UI
             lblScaleFactor.Name = "lblScaleFactor";
             lblScaleFactor.Size = new System.Drawing.Size(94, 15);
             lblScaleFactor.TabIndex = 9;
-            lblScaleFactor.Text = "DPI Scale Factor:";
+            lblScaleFactor.Text = "DPI 缩放比例：";
             // 
             // cmbColorDepth
             // 
@@ -386,7 +382,7 @@ namespace FluentRDP.UI
             lblColorDepth.Name = "lblColorDepth";
             lblColorDepth.Size = new System.Drawing.Size(74, 15);
             lblColorDepth.TabIndex = 11;
-            lblColorDepth.Text = "Color Depth:";
+            lblColorDepth.Text = "颜色深度：";
             // 
             // lblHeight
             // 
@@ -404,18 +400,16 @@ namespace FluentRDP.UI
             lblWidthHeight.Name = "lblWidthHeight";
             lblWidthHeight.Size = new System.Drawing.Size(89, 15);
             lblWidthHeight.TabIndex = 2;
-            lblWidthHeight.Text = "Width / Height:";
+            lblWidthHeight.Text = "宽度 / 高度：";
             // 
             // grpConnection
             // 
             grpConnection.Controls.Add(cmbUsername);
-            grpConnection.Controls.Add(lbCredentials);
             grpConnection.Controls.Add(tbPassword);
             grpConnection.Controls.Add(lblPassword);
-            grpConnection.Controls.Add(lbCredentialRemove);
+            grpConnection.Controls.Add(chkSavePassword);
             grpConnection.Controls.Add(cmbHostname);
             grpConnection.Controls.Add(chkEnableCredSsp);
-            grpConnection.Controls.Add(lbCredentialSave);
             grpConnection.Controls.Add(lblUsername);
             grpConnection.Controls.Add(lblHostname);
             grpConnection.Controls.Add(tbAlias);
@@ -425,7 +419,7 @@ namespace FluentRDP.UI
             grpConnection.Size = new System.Drawing.Size(326, 168);
             grpConnection.TabIndex = 0;
             grpConnection.TabStop = false;
-            grpConnection.Text = "Connection";
+            grpConnection.Text = "连接";
             // 
             // lblAlias
             // 
@@ -434,7 +428,7 @@ namespace FluentRDP.UI
             lblAlias.Name = "lblAlias";
             lblAlias.Size = new System.Drawing.Size(38, 15);
             lblAlias.TabIndex = 10;
-            lblAlias.Text = "Alias:";
+            lblAlias.Text = "别名：";
             // 
             // tbAlias
             // 
@@ -452,15 +446,6 @@ namespace FluentRDP.UI
             cmbUsername.TabIndex = 3;
             cmbUsername.TextChanged += cmbUsername_TextChanged;
             // 
-            // lbCredentials
-            // 
-            lbCredentials.AutoSize = true;
-            lbCredentials.Location = new System.Drawing.Point(5, 123);
-            lbCredentials.Name = "lbCredentials";
-            lbCredentials.Size = new System.Drawing.Size(101, 15);
-            lbCredentials.TabIndex = 6;
-            lbCredentials.Text = "Saved credentials:";
-            // 
             // tbPassword
             // 
             tbPassword.Location = new System.Drawing.Point(123, 97);
@@ -476,18 +461,17 @@ namespace FluentRDP.UI
             lblPassword.Name = "lblPassword";
             lblPassword.Size = new System.Drawing.Size(60, 15);
             lblPassword.TabIndex = 4;
-            lblPassword.Text = "Password:";
+            lblPassword.Text = "密码：";
             // 
-            // lbCredentialRemove
+            // chkSavePassword
             // 
-            lbCredentialRemove.AutoSize = true;
-            lbCredentialRemove.Location = new System.Drawing.Point(179, 123);
-            lbCredentialRemove.Name = "lbCredentialRemove";
-            lbCredentialRemove.Size = new System.Drawing.Size(50, 15);
-            lbCredentialRemove.TabIndex = 8;
-            lbCredentialRemove.TabStop = true;
-            lbCredentialRemove.Text = "Remove";
-            lbCredentialRemove.LinkClicked += lbCredentialRemove_LinkClicked;
+            chkSavePassword.AutoSize = true;
+            chkSavePassword.Location = new System.Drawing.Point(123, 123);
+            chkSavePassword.Name = "chkSavePassword";
+            chkSavePassword.Size = new System.Drawing.Size(96, 19);
+            chkSavePassword.TabIndex = 6;
+            chkSavePassword.Text = "保存密码";
+            chkSavePassword.UseVisualStyleBackColor = true;
             // 
             // cmbHostname
             // 
@@ -507,19 +491,8 @@ namespace FluentRDP.UI
             chkEnableCredSsp.Name = "chkEnableCredSsp";
             chkEnableCredSsp.Size = new System.Drawing.Size(238, 19);
             chkEnableCredSsp.TabIndex = 9;
-            chkEnableCredSsp.Text = "CredSSP / Network Level Authentication";
+            chkEnableCredSsp.Text = "CredSSP / 网络级别身份验证";
             chkEnableCredSsp.UseVisualStyleBackColor = true;
-            // 
-            // lbCredentialSave
-            // 
-            lbCredentialSave.AutoSize = true;
-            lbCredentialSave.Location = new System.Drawing.Point(123, 123);
-            lbCredentialSave.Name = "lbCredentialSave";
-            lbCredentialSave.Size = new System.Drawing.Size(45, 15);
-            lbCredentialSave.TabIndex = 7;
-            lbCredentialSave.TabStop = true;
-            lbCredentialSave.Text = "Update";
-            lbCredentialSave.LinkClicked += lbCredentialSave_LinkClicked;
             // 
             // lblUsername
             // 
@@ -528,7 +501,7 @@ namespace FluentRDP.UI
             lblUsername.Name = "lblUsername";
             lblUsername.Size = new System.Drawing.Size(63, 15);
             lblUsername.TabIndex = 3;
-            lblUsername.Text = "Username:";
+            lblUsername.Text = "用户名：";
             // 
             // lblHostname
             // 
@@ -537,29 +510,7 @@ namespace FluentRDP.UI
             lblHostname.Name = "lblHostname";
             lblHostname.Size = new System.Drawing.Size(65, 15);
             lblHostname.TabIndex = 2;
-            lblHostname.Text = "Hostname:";
-            // 
-            // btnSaveAs
-            // 
-            btnSaveAs.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
-            btnSaveAs.Location = new System.Drawing.Point(12, 410);
-            btnSaveAs.Name = "btnSaveAs";
-            btnSaveAs.Size = new System.Drawing.Size(91, 23);
-            btnSaveAs.TabIndex = 7;
-            btnSaveAs.Text = "Save as...";
-            btnSaveAs.UseVisualStyleBackColor = true;
-            btnSaveAs.Click += btnSaveAs_Click;
-            // 
-            // btnSave
-            // 
-            btnSave.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
-            btnSave.Location = new System.Drawing.Point(111, 410);
-            btnSave.Name = "btnSave";
-            btnSave.Size = new System.Drawing.Size(75, 23);
-            btnSave.TabIndex = 8;
-            btnSave.Text = "Save";
-            btnSave.UseVisualStyleBackColor = true;
-            btnSave.Click += btnSave_Click;
+            lblHostname.Text = "主机地址：";
             // 
             // btnCancel
             // 
@@ -569,7 +520,7 @@ namespace FluentRDP.UI
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new System.Drawing.Size(75, 23);
             btnCancel.TabIndex = 6;
-            btnCancel.Text = "Cancel";
+            btnCancel.Text = "取消";
             btnCancel.UseVisualStyleBackColor = true;
             // 
             // grpExperience
@@ -585,7 +536,7 @@ namespace FluentRDP.UI
             grpExperience.Size = new System.Drawing.Size(326, 102);
             grpExperience.TabIndex = 3;
             grpExperience.TabStop = false;
-            grpExperience.Text = "Experience";
+            grpExperience.Text = "体验";
             // 
             // tbBadgeColor
             // 
@@ -619,7 +570,7 @@ namespace FluentRDP.UI
             chkPinConnectionBar.Name = "chkPinConnectionBar";
             chkPinConnectionBar.Size = new System.Drawing.Size(126, 19);
             chkPinConnectionBar.TabIndex = 4;
-            chkPinConnectionBar.Text = "Pin connection bar";
+            chkPinConnectionBar.Text = "固定连接栏";
             chkPinConnectionBar.UseVisualStyleBackColor = true;
             // 
             // chkDisplayConnectionBar
@@ -629,7 +580,7 @@ namespace FluentRDP.UI
             chkDisplayConnectionBar.Name = "chkDisplayConnectionBar";
             chkDisplayConnectionBar.Size = new System.Drawing.Size(147, 19);
             chkDisplayConnectionBar.TabIndex = 3;
-            chkDisplayConnectionBar.Text = "Display connection bar";
+            chkDisplayConnectionBar.Text = "显示连接栏";
             chkDisplayConnectionBar.UseVisualStyleBackColor = true;
             // 
             // lbBadgeColor
@@ -639,7 +590,7 @@ namespace FluentRDP.UI
             lbBadgeColor.Name = "lbBadgeColor";
             lbBadgeColor.Size = new System.Drawing.Size(73, 15);
             lbBadgeColor.TabIndex = 0;
-            lbBadgeColor.Text = "Badge color:";
+            lbBadgeColor.Text = "图标角标颜色：";
             // 
             // btnConnect
             // 
@@ -649,7 +600,7 @@ namespace FluentRDP.UI
             btnConnect.Name = "btnConnect";
             btnConnect.Size = new System.Drawing.Size(75, 23);
             btnConnect.TabIndex = 5;
-            btnConnect.Text = "Connect";
+            btnConnect.Text = "连接";
             btnConnect.UseVisualStyleBackColor = true;
             // 
             // FormSettings
@@ -661,9 +612,7 @@ namespace FluentRDP.UI
             ClientSize = new System.Drawing.Size(689, 445);
             Controls.Add(btnConnect);
             Controls.Add(grpExperience);
-            Controls.Add(btnSaveAs);
             Controls.Add(btnCancel);
-            Controls.Add(btnSave);
             Controls.Add(grpServerAuthentication);
             Controls.Add(grpRedirection);
             Controls.Add(grpDisplay);
@@ -673,7 +622,7 @@ namespace FluentRDP.UI
             MinimizeBox = false;
             Name = "FormSettings";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            Text = "Settings - RDPocket";
+            Text = "设置 - RDPocket";
             FormClosing += FormSettings_FormClosing;
             grpServerAuthentication.ResumeLayout(false);
             grpServerAuthentication.PerformLayout();
@@ -721,8 +670,6 @@ namespace FluentRDP.UI
         private System.Windows.Forms.CheckBox chkEnableCredSsp;
         private System.Windows.Forms.Label lblUsername;
         private System.Windows.Forms.Label lblHostname;
-        private System.Windows.Forms.Button btnSaveAs;
-        private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Button btnCancel;
         private System.Windows.Forms.Label lblHeight;
         private System.Windows.Forms.Label lblSizing;
@@ -732,11 +679,9 @@ namespace FluentRDP.UI
         private System.Windows.Forms.CheckBox chkPinConnectionBar;
         private System.Windows.Forms.CheckBox chkDisplayConnectionBar;
         private System.Windows.Forms.Button btnConnect;
-        private System.Windows.Forms.LinkLabel lbCredentialSave;
-        private System.Windows.Forms.LinkLabel lbCredentialRemove;
         private System.Windows.Forms.TextBox tbPassword;
         private System.Windows.Forms.Label lblPassword;
-        private System.Windows.Forms.Label lbCredentials;
+        private System.Windows.Forms.CheckBox chkSavePassword;
         private System.Windows.Forms.ComboBox cmbHostname;
         private System.Windows.Forms.ComboBox cmbUsername;
         private System.Windows.Forms.Label lbBadgeColor;

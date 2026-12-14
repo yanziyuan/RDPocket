@@ -8,9 +8,10 @@ using System.Linq;
 namespace FluentRDP.Services;
 
 /// <summary>
-/// Handles persistence of recent connections. Detailed RDP parameters live in
-/// .rdp files; the human-facing fields (alias, host, port, account, password)
-/// and the per-machine window state live in the encrypted connections vault.
+/// Handles persistence of saved connections. Everything (all RDP parameters,
+/// alias, account, password and per-machine window state) lives in the single
+/// encrypted connections vault. No .rdp files are written any more; existing
+/// ones are imported once for a smooth upgrade.
 /// </summary>
 internal static class RecentConnectionsService
 {
@@ -20,92 +21,56 @@ internal static class RecentConnectionsService
         "Recent"
     );
 
-    private static readonly string _legacyRecentConnectionsDirectory = Path.Combine(
+    private static readonly string _legacyFluentRdpDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "FluentRDP",
         "Recent"
     );
 
-    static RecentConnectionsService()
-    {
-        // Move .rdp files saved by earlier FluentRDP-based builds into the new
-        // folder so the connection picker keeps its contents after the rename.
-        try
-        {
-            if (Directory.Exists(_legacyRecentConnectionsDirectory) &&
-                !Directory.Exists(_recentConnectionsDirectory))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(_recentConnectionsDirectory)!);
-                Directory.Move(_legacyRecentConnectionsDirectory, _recentConnectionsDirectory);
-            }
-        }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
-    }
-
     /// <summary>
-    /// Loads all connections, merging .rdp parameters with the vault metadata
-    /// (alias/account) and the decrypted password so a double-click fills in
-    /// credentials automatically.
+    /// Loads every connection from the vault, restoring the full parameter set.
+    /// Passwords are decrypted here so a double-click fills in credentials.
     /// </summary>
     public static List<ConnectionSettings> LoadAll()
     {
+        ImportLegacyRdpFilesOnce();
+
         var vaultRecords = ConnectionsStoreService.LoadAll();
 
-        var rdpConnections = new List<ConnectionSettings>();
-        if (Directory.Exists(_recentConnectionsDirectory))
-        {
-            var rdpFiles = Directory.GetFiles(_recentConnectionsDirectory, "*.rdp", SearchOption.TopDirectoryOnly);
-            rdpConnections = rdpFiles
-                .Select(RdpFileService.ReadFromFile)
-                .Where(setting => setting.Hostname.IsValidHostname())
-                .ToList();
-        }
-
-        // Connections that exist only in the vault (never saved to an .rdp yet).
-        var vaultOnly = vaultRecords
+        var connections = vaultRecords
             .Where(r => !string.IsNullOrWhiteSpace(r.Hostname))
-            .Where(r => !rdpConnections.Any(s => string.Equals(s.Hostname, r.Hostname, StringComparison.OrdinalIgnoreCase)))
-            .Select(r =>
+            .Select(record =>
             {
                 var settings = ConnectionSettings.Default.Clone();
-                settings.Hostname = r.Hostname;
-                settings.LastConnected = r.LastConnected;
+                RdpFileService.ApplySettingsDictionary(settings, record.Settings);
+                settings.Hostname = record.Hostname;
+                settings.LastConnected = record.LastConnected;
+
+                if (!string.IsNullOrWhiteSpace(record.Alias))
+                    settings.Alias = record.Alias;
+                if (!string.IsNullOrWhiteSpace(record.Username))
+                    settings.Username = record.Username;
+                if (record.Domain != null)
+                    settings.Domain = record.Domain;
+                if (!string.IsNullOrWhiteSpace(record.EncryptedPassword))
+                    settings.Password = ConnectionsStoreService.Decrypt(record.EncryptedPassword);
+
                 return settings;
-            });
-
-        var all = rdpConnections.Concat(vaultOnly);
-
-        foreach (var settings in all)
-        {
-            var record = ConnectionsStoreService.Find(settings.Hostname, vaultRecords);
-            if (record == null)
-                continue;
-
-            // Vault is the authority for these fields when present; keep the
-            // .rdp value as a fallback for machines edited before the vault existed.
-            if (!string.IsNullOrWhiteSpace(record.Alias))
-                settings.Alias = record.Alias;
-            if (!string.IsNullOrWhiteSpace(record.Username))
-                settings.Username = record.Username;
-            if (record.Domain != null)
-                settings.Domain = record.Domain;
-            settings.LastConnected = record.LastConnected;
-
-            if (!string.IsNullOrWhiteSpace(record.EncryptedPassword))
-                settings.Password = ConnectionsStoreService.Decrypt(record.EncryptedPassword);
-        }
-
-        return all
-            .DistinctBy(setting => setting.Hostname, StringComparer.OrdinalIgnoreCase)
+            })
+            .Where(s => s.Hostname.IsValidHostname())
+            .DistinctBy(s => s.Hostname, StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(s => s.LastConnected)
             .ToList();
+
+        return connections;
     }
 
     /// <summary>
-    /// Adds or updates a connection. RDP parameters are written to the .rdp file
-    /// and the human-facing metadata is mirrored into the encrypted vault.
+    /// Adds or updates a connection in the vault.
+    /// When savePassword is false, any previously stored password is removed
+    /// and the supplied one is not persisted; other settings are always saved.
     /// </summary>
-    public static void AddOrUpdate(ConnectionSettings settings)
+    public static void AddOrUpdate(ConnectionSettings settings, bool savePassword = true)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
@@ -113,64 +78,102 @@ internal static class RecentConnectionsService
             throw new ArgumentException("Hostname cannot be null or empty.", nameof(settings));
 
         settings.LastConnected = DateTime.Now;
-
-        var filePath = GetRdpFilePath(settings.Hostname);
-        RdpFileService.SaveToFile(settings, filePath);
+        var parameters = RdpFileService.ToSettingsDictionary(settings);
 
         ConnectionsStoreService.Upsert(settings.Hostname, record =>
         {
+            record.Settings = parameters;
             record.Alias = settings.Alias;
             record.Username = settings.Username;
             record.Domain = settings.Domain;
             record.LastConnected = settings.LastConnected;
-            if (!string.IsNullOrWhiteSpace(settings.Password))
-                record.EncryptedPassword = ConnectionsStoreService.Encrypt(settings.Password);
+            record.EncryptedPassword = savePassword && !string.IsNullOrWhiteSpace(settings.Password)
+                ? ConnectionsStoreService.Encrypt(settings.Password)
+                : null;
         });
     }
 
     /// <summary>
-    /// Removes a connection from both the .rdp folder and the vault.
+    /// Returns whether a readable password has been saved for a host.
+    /// </summary>
+    public static bool HasSavedPassword(string? hostname)
+    {
+        var record = ConnectionsStoreService.Find(hostname);
+        return record != null && !string.IsNullOrWhiteSpace(record.EncryptedPassword);
+    }
+
+    /// <summary>
+    /// Removes a connection from the vault (and any legacy .rdp file).
     /// </summary>
     public static bool Remove(string? hostname)
     {
         if (string.IsNullOrWhiteSpace(hostname))
             throw new ArgumentException("Hostname cannot be null or empty.", nameof(hostname));
 
-        var filePath = GetRdpFilePath(hostname);
-        var rdpDeleted = false;
-
-        if (File.Exists(filePath))
+        var legacyFile = GetLegacyRdpFilePath(hostname);
+        if (File.Exists(legacyFile))
         {
-            File.Delete(filePath);
-            rdpDeleted = true;
+            try { File.Delete(legacyFile); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
 
         ConnectionsStoreService.Remove(hostname);
-        return rdpDeleted;
+        return true;
     }
 
     /// <summary>
-    /// Gets the file path for a connection based on its hostname.
+    /// Imports parameters from the .rdp files written by earlier builds into
+    /// the vault exactly once, then stops using files entirely.
     /// </summary>
-    private static string GetRdpFilePath(string hostname)
+    private static void ImportLegacyRdpFilesOnce()
     {
-        var sanitizedHostname = SanitizeHostnameForFilename(hostname);
-        var fileName = $"{sanitizedHostname}.rdp";
-        return Path.Combine(_recentConnectionsDirectory, fileName);
+        foreach (var directory in new[] { _recentConnectionsDirectory, _legacyFluentRdpDirectory })
+        {
+            if (!Directory.Exists(directory))
+                continue;
+
+            string[] rdpFiles;
+            try
+            {
+                rdpFiles = Directory.GetFiles(directory, "*.rdp", SearchOption.TopDirectoryOnly);
+            }
+            catch (IOException) { continue; }
+            catch (UnauthorizedAccessException) { continue; }
+
+            foreach (var file in rdpFiles)
+            {
+                try
+                {
+                    var settings = RdpFileService.ReadFromFile(file);
+                    if (!settings.Hostname.IsValidHostname())
+                        continue;
+
+                    // Don't overwrite an entry that already exists in the vault.
+                    if (ConnectionsStoreService.Find(settings.Hostname) != null)
+                        continue;
+
+                    ConnectionsStoreService.Upsert(settings.Hostname, record =>
+                    {
+                        record.Settings = RdpFileService.ToSettingsDictionary(settings);
+                        record.Alias = settings.Alias;
+                        record.Username = settings.Username;
+                        record.Domain = settings.Domain;
+                        record.LastConnected = settings.LastConnected;
+                    });
+                }
+                catch (IOException) { }
+                catch (InvalidDataException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+        }
     }
 
-    /// <summary>
-    /// Sanitizes a hostname to be safe for use as a filename.
-    /// </summary>
-    private static string SanitizeHostnameForFilename(string hostname)
+    private static string GetLegacyRdpFilePath(string hostname)
     {
-        var sanitizedPath = Path.GetInvalidFileNameChars()
-            .Concat([':', '[', ']']) // Port separator, IPv6 brackets
-            .Aggregate(
-                hostname,
-                (current, invalidChar) => current.Replace(invalidChar, '_')
-            );
-
-        return sanitizedPath;
+        var sanitizedHostname = Path.GetInvalidFileNameChars()
+            .Concat([':', '[', ']'])
+            .Aggregate(hostname, (current, invalidChar) => current.Replace(invalidChar, '_'));
+        return Path.Combine(_recentConnectionsDirectory, $"{sanitizedHostname}.rdp");
     }
 }

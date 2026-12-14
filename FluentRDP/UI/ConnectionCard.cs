@@ -87,9 +87,9 @@ internal sealed class ConnectionCard : Control
         // Text column.
         const int textLeft = 22;
         var textWidth = Width - textLeft - 14;
-        using var titleFont = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
-        using var detailFont = new Font("Segoe UI", 9F);
-        using var hintFont = new Font("Segoe UI", 8F);
+        using var titleFont = new Font("Microsoft YaHei", 11F, FontStyle.Bold);
+        using var detailFont = new Font("Microsoft YaHei", 9F);
+        using var hintFont = new Font("Microsoft YaHei", 8F);
         using var format = new StringFormat
         {
             Alignment = StringAlignment.Near,
@@ -132,7 +132,7 @@ internal sealed class ConnectionCard : Control
         var lastColon = host.LastIndexOf(':');
         if (lastColon > 0 && !host.EndsWith("]") && int.TryParse(host[(lastColon + 1)..], out var parsed))
             port = parsed;
-        return port == 3389 ? "RDP · default port" : $"RDP · port {port}";
+        return port == 3389 ? "RDP · 默认端口" : $"RDP · 端口 {port}";
     }
 
     private static GraphicsPath RoundedRectangle(Rectangle r, int radius)
