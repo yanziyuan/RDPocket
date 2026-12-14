@@ -1,0 +1,27 @@
+<Project>
+	<PropertyGroup>
+		<CurrentYear>$([System.DateTime]::Now.ToString(yyyy))</CurrentYear>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<Product>RDPocket</Product>
+		<Title>$(Product)</Title>
+		<Description>RDP client with live window resizing, a local encrypted connection vault and per-machine window memory. Fork of FluentRDP.</Description>
+		<Authors>Florian Schick (original), RDPocket contributors</Authors>
+		<Company>RDPocket</Company>
+		<Copyright>© Florian Schick, 2026-$(CurrentYear); modifications © RDPocket contributors</Copyright>
+		<Tags></Tags>
+		<PackageDescription>$(Description)</PackageDescription>
+
+		<Version>0.0.0.0</Version>
+		<FileVersion>0.0.0.0</FileVersion>
+		<AssemblyVersion>$(FileVersion)</AssemblyVersion>
+		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+
+		<PackageProjectUrl>https://github.com/yanziyuan/RDPocket</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/yanziyuan/RDPocket</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageTags>$(Tags)</PackageTags>
+		<PackageLicenseExpression>GPL-3.0</PackageLicenseExpression>
+	</PropertyGroup>
+</Project>
