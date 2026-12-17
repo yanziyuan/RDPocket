@@ -49,5 +49,3 @@
 | Alipay | WeChat Pay |
 | :---: | :---: |
 | <img src="FluentRDP/Assets/Sponsor/alipay-qr.png" width="180" alt="Alipay sponsor QR code"> | <img src="FluentRDP/Assets/Sponsor/wechat-qr.png" width="180" alt="WeChat Pay sponsor QR code"> |
-
-Detailed change history is recorded in commit messages and GitHub Releases, not in this README.
