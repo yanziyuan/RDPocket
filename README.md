@@ -4,11 +4,11 @@
 
 > **Notice / 修改声明**
 >
-> This project is a fork of **[FluentRDP](https://github.com/fschick/FluentRDP)** by **Florian Schick**, licensed under **GPL-3.0**.
+> This project is a fork of **[FluentRDP](https://github.com/fschick/FluentRDP)** by **Florian Schick**, licensed under **GPL-3.0**. The fork was branched from **FluentRDP v1.2.1**.
 > It has been modified by **RDPocket contributors** in 2026: added a local DPAPI-encrypted connection vault (alias, host, port, account, password), a card-based startup picker with double-click auto-fill, per-machine window size/position memory, and removal of the forced maximize on connect.
 > The original copyright notice and the `LICENSE` file are preserved unchanged. This fork is distributed under the same GPL-3.0 license.
 >
-> 本项目基于 Florian Schick 的 FluentRDP（GPL-3.0）修改而来，2026 年由 RDPocket contributors 新增本地加密保险库、别名/端口保存、启动面板卡片与双击免密连接、每台机器独立窗口记忆等功能。原版权声明与 LICENSE 文件保持不变，本分支同样遵循 GPL-3.0。
+> 本项目基于 Florian Schick 的 FluentRDP（GPL-3.0）修改而来，**分支起点为 FluentRDP v1.2.1**；2026 年由 RDPocket contributors 新增本地加密保险库、别名/端口保存、启动面板卡片与双击免密连接、每台机器独立窗口记忆等功能。原版权声明与 LICENSE 文件保持不变，本分支同样遵循 GPL-3.0。
 
 ## 与 FluentRDP 的差异
 
