@@ -1,6 +1,6 @@
 # RDPocket
 
-RDP client with live window resizing, a local encrypted connection vault, and per-machine window memory. Double-click a saved machine to connect without typing a password.
+支持窗口实时调整分辨率的 RDP 客户端，内置本地加密连接保险库与每台机器独立的窗口记忆。双击已保存的机器即可免密连接。
 
 > **Notice / 修改声明**
 >
@@ -10,48 +10,49 @@ RDP client with live window resizing, a local encrypted connection vault, and pe
 >
 > 本项目基于 Florian Schick 的 FluentRDP（GPL-3.0）修改而来，2026 年由 RDPocket contributors 新增本地加密保险库、别名/端口保存、启动面板卡片与双击免密连接、每台机器独立窗口记忆等功能。原版权声明与 LICENSE 文件保持不变，本分支同样遵循 GPL-3.0。
 
-## What is different from FluentRDP
+## 与 FluentRDP 的差异
 
-- **Local connection vault** — `%AppData%\RDPocket\connections.json` stores alias, host (with port), account, domain, window state, and a **DPAPI-encrypted password**. Only the current Windows account can decrypt it; the Windows Credential Manager is no longer required.
-- **Startup picker** — all saved machines are shown as cards and reflow with the window. Double-click connects immediately with saved credentials filled in.
-- **Per-machine window memory** — each machine remembers its own size and position; the picker remembers its own too. No forced maximize when connecting.
-- **Port support** — `host:port` and `[IPv6]:port` are accepted everywhere, including the credentials vault.
-- **One-time migration** — settings created by earlier FluentRDP-based builds are migrated automatically on first launch.
-- **No `.rdp` files** — the settings dialog saves everything into the vault; a new "保存密码" (Save password) checkbox controls whether the password is stored. All other settings are always saved.
-- **Chinese UI** — the settings dialog and connection picker are fully localized in Simplified Chinese.
+- **本地连接保险库** — `%AppData%\RDPocket\connections.json` 集中保存别名、主机地址（含端口）、账号、域、窗口状态以及**经 DPAPI 加密的密码**。只有当前 Windows 账户能解密，不再依赖 Windows 凭据管理器。
+- **启动面板** — 所有已保存的机器以卡片形式展示，并随窗口大小自动重排。双击即可用已保存的凭据直接连接。
+- **每台机器独立窗口记忆** — 每台机器各自记住自己的窗口大小和位置，启动面板也单独记忆；连接时不再强制最大化。
+- **端口支持** — 所有位置均支持 `host:port` 与 `[IPv6]:port` 格式，包括凭据保险库。
+- **一次性迁移** — 早期基于 FluentRDP 的版本生成的设置会在首次启动时自动迁移。
+- **不再生成 `.rdp` 文件** — 设置窗口把所有信息写入保险库，新增的「保存密码」复选框决定是否保存密码；其他设置始终保存。
+- **中文界面** — 设置窗口和连接面板已全面简体中文。
 
-## Features inherited from FluentRDP
+## 继承自 FluentRDP 的功能
 
-- **Dynamic Window Resizing**: automatically adjusts the remote desktop resolution as the window is resized
-- **Zoomable (by DPI)**: adjustable zoom levels via DPI scaling for better readability
-- **RDP File Support**: load and save connection settings from standard `.rdp` files
-- **Command-Line Interface**: full-featured CLI for automation and scripting
-- **Modern UI**: clean Windows interface with high DPI support
+- **动态窗口调整** — 窗口大小变化时自动调整远程桌面分辨率。
+- **按 DPI 缩放** — 通过 DPI 缩放调节缩放级别，获得更好的可读性。
+- **RDP 文件支持** — 从标准 `.rdp` 文件加载和保存连接设置。
+- **命令行界面** — 功能完整的 CLI，便于自动化和脚本调用。
+- **现代界面** — 简洁的 Windows 界面，支持高 DPI。
 
-## Installation
+## 安装
 
-### Requirements
+### 系统要求
 
-- Windows 11 (other Windows versions may work but are untested)
-- The MSI **Full** build includes the .NET runtime; otherwise .NET 10.0 is required
-- Microsoft RDP ActiveX Control (MSTSCLib) — included with Windows
+- Windows 10（已在 21H2 / Build 19044 上实际使用验证）
+- Windows 11（未专门测试）
+- MSI **Full** 版本内置 .NET 运行时；否则需要 .NET 10.0
+- Microsoft RDP ActiveX 控件（MSTSCLib）—— Windows 自带
 
-### Releases
+### 下载安装包
 
-Download installers from the [Releases](https://github.com/yanziyuan/RDPocket/releases) page:
+从 [Releases](https://github.com/yanziyuan/RDPocket/releases) 页面下载：
 
-- **`RDPocket-X.X.X-FullSetup.msi`** — full installer with .NET runtime included
-- **`RDPocket-X.X.X-Setup.msi`** — standard installer (requires .NET 10.0)
+- **`RDPocket-X.X.X-FullSetup.msi`** — 内置 .NET 运行时的完整安装包
+- **`RDPocket-X.X.X-Setup.msi`** — 标准安装包（需要 .NET 10.0）
 
-## Usage
+## 使用
 
-Run `RDPocket.exe --help` for all command-line options, or simply double-click `RDPocket.exe` to open the connection picker.
+运行 `RDPocket.exe --help` 查看全部命令行选项，或直接双击 `RDPocket.exe` 打开连接面板。
 
-Saved connections live in `%AppData%\RDPocket\`. The password field in `connections.json` is encrypted with Windows DPAPI — copying that file to another Windows account or machine will make the passwords unreadable.
+已保存的连接位于 `%AppData%\RDPocket\`。`connections.json` 中的密码字段使用 Windows DPAPI 加密——将该文件复制到其他 Windows 账户或机器上，密码将无法解密。
 
-## Build from source
+## 从源码构建
 
-Requirements: .NET 10.0 SDK, Windows, PowerShell.
+需要：.NET 10.0 SDK、Windows、PowerShell。
 
 ```powershell
 git clone https://github.com/yanziyuan/RDPocket.git
@@ -59,7 +60,7 @@ cd RDPocket
 Build/scripts/fluentrdp.build.ps1
 ```
 
-To produce an MSI:
+生成 MSI：
 
 ```powershell
 Build/scripts/fluentrdp.publish.msi.ps1 -version 1.0.0 -runtime win-x64 -publishFolder out-msi
@@ -67,9 +68,9 @@ Build/scripts/fluentrdp.publish.msi.ps1 -version 1.0.0 -runtime win-x64 -publish
 
 The build scripts keep their original `fluentrdp.*` filenames for compatibility with the upstream project layout.
 
-## License
+## 许可证
 
-GPL-3.0. See [LICENSE](LICENSE).
+GPL-3.0，详见 [LICENSE](LICENSE)。
 
 ## Acknowledgments
 
