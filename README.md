@@ -32,8 +32,8 @@
 
 ### 系统要求
 
+- Windows 11（已实际使用验证）
 - Windows 10（已在 21H2 / Build 19044 上实际使用验证）
-- Windows 11（未专门测试）
 - MSI **Full** 版本内置 .NET 运行时；否则需要 .NET 10.0
 - Microsoft RDP ActiveX 控件（MSTSCLib）—— Windows 自带
 
