@@ -25,6 +25,8 @@ namespace FluentRDP.UI
             panelActions = new Panel();
             btnConnect = new Button();
             btnSettings = new Button();
+            btnNew = new Button();
+            lblVersion = new Label();
             panelConnect = new Panel();
             btnCancel = new Button();
             lbConnecting = new Label();
@@ -83,7 +85,9 @@ namespace FluentRDP.UI
             //
             panelActions.BackColor = Color.FromArgb(245, 246, 250);
             panelActions.Controls.Add(btnSettings);
+            panelActions.Controls.Add(btnNew);
             panelActions.Controls.Add(btnConnect);
+            panelActions.Controls.Add(lblVersion);
             panelActions.Dock = DockStyle.Bottom;
             panelActions.Location = new Point(0, 439);
             panelActions.Name = "panelActions";
@@ -106,6 +110,22 @@ namespace FluentRDP.UI
             btnConnect.Text = "连接";
             btnConnect.UseVisualStyleBackColor = false;
             btnConnect.Click += btnConnect_Click;
+            //
+            // btnNew
+            //
+            btnNew.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnNew.BackColor = Color.White;
+            btnNew.FlatAppearance.BorderColor = Color.FromArgb(200, 206, 220);
+            btnNew.FlatStyle = FlatStyle.Flat;
+            btnNew.Font = new Font("Segoe UI", 11F);
+            btnNew.ForeColor = Color.FromArgb(55, 65, 81);
+            btnNew.Location = new Point(546, 20);
+            btnNew.Name = "btnNew";
+            btnNew.Size = new Size(110, 34);
+            btnNew.TabIndex = 3;
+            btnNew.Text = "新建";
+            btnNew.UseVisualStyleBackColor = false;
+            btnNew.Click += btnNew_Click;
             // 
             // btnSettings
             // 
@@ -122,6 +142,17 @@ namespace FluentRDP.UI
             btnSettings.Text = "设置";
             btnSettings.UseVisualStyleBackColor = false;
             btnSettings.Click += btnSettings_Click;
+            //
+            // lblVersion
+            //
+            lblVersion.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            lblVersion.AutoSize = true;
+            lblVersion.Font = new Font("Segoe UI", 9F);
+            lblVersion.ForeColor = Color.FromArgb(140, 146, 160);
+            lblVersion.Location = new Point(28, 27);
+            lblVersion.Name = "lblVersion";
+            lblVersion.TabIndex = 6;
+            lblVersion.Text = "版本 1.1.1";
             // 
             // panelConnect
             // 
@@ -189,6 +220,8 @@ namespace FluentRDP.UI
         private Panel panelActions;
         private Button btnConnect;
         private Button btnSettings;
+        private Button btnNew;
+        private Label lblVersion;
         private Panel panelConnect;
         private Label lbConnecting;
         private Label lbRdp;
