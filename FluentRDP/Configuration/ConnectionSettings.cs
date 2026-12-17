@@ -293,19 +293,19 @@ internal class ConnectionSettings
         var errors = new List<string>();
 
         if (Width is <= 0)
-            errors.Add("宽度必须大于 0。");
+            errors.Add(L.WidthPositive);
 
         if (Height is <= 0)
-            errors.Add("高度必须大于 0。");
+            errors.Add(L.HeightPositive);
 
         if (ColorDepth.HasValue && ColorDepth.Value is not (8 or 15 or 16 or 24 or 32))
-            errors.Add("颜色深度必须是 8、15、16、24 或 32。");
+            errors.Add(L.ColorDepthValid);
 
         if (ScaleFactor is < 100 or > 500)
-            errors.Add("缩放比例必须在 100 到 500 之间。");
+            errors.Add(L.ScaleRange);
 
         if (!Hostname.IsValidHostname())
-            errors.Add("必须填写有效的主机地址。");
+            errors.Add(L.HostRequired);
 
         return errors;
     }

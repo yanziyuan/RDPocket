@@ -27,33 +27,23 @@ public partial class FormSettings : Form
         _currentRdpSize = currentRdpSize;
 
         InitializeComponent();
+
+        cmbLanguage.Items.Add("中文");
+        cmbLanguage.Items.Add("English");
+        cmbLanguage.SelectedIndex = LocalizationService.IsEnglish ? 1 : 0;
+        cmbLanguage.SelectionChangeCommitted += cmbLanguage_SelectionChangeCommitted;
+
         InitializeEnumComboBoxes();
 
         Icon = icon;
         UpdatedSettings = settings;
         LoadConnectionSettingsToUi(UpdatedSettings.Connection);
+        ApplyLanguage();
     }
 
     private void InitializeEnumComboBoxes()
     {
-        cmbKeyboardMode.Items.Add(new ComboBoxItem<KeyboardMode?>(KeyboardMode.OnLocalComputer, "本地计算机"));
-        cmbKeyboardMode.Items.Add(new ComboBoxItem<KeyboardMode?>(KeyboardMode.OnRemoteComputer, "远程计算机"));
-        cmbKeyboardMode.Items.Add(new ComboBoxItem<KeyboardMode?>(KeyboardMode.InFullScreenOnly, "仅全屏时"));
-        cmbKeyboardMode.SelectedIndex = 0;
-
-        cmbAudioMode.Items.Add(new ComboBoxItem<AudioPlaybackMode?>(AudioPlaybackMode.PlayOnLocal, "在本地播放"));
-        cmbAudioMode.Items.Add(new ComboBoxItem<AudioPlaybackMode?>(AudioPlaybackMode.PlayOnRemote, "在远程播放"));
-        cmbAudioMode.Items.Add(new ComboBoxItem<AudioPlaybackMode?>(AudioPlaybackMode.DoNotPlay, "不播放"));
-        cmbAudioMode.SelectedIndex = 0;
-
-        cmbRedirectAudioCapture.Items.Add(new ComboBoxItem<bool?>(false, "不录制"));
-        cmbRedirectAudioCapture.Items.Add(new ComboBoxItem<bool?>(true, "从本机录制"));
-        cmbRedirectAudioCapture.SelectedIndex = 0;
-
-        cmbScreenMode.Items.Add(new ComboBoxItem<ScreenModeOption>(ScreenModeOption.Windowed, "窗口"));
-        cmbScreenMode.Items.Add(new ComboBoxItem<ScreenModeOption>(ScreenModeOption.FullScreen, "全屏"));
-        cmbScreenMode.Items.Add(new ComboBoxItem<ScreenModeOption>(ScreenModeOption.UseAllMonitors, "使用所有显示器"));
-        cmbScreenMode.SelectedIndex = 0;
+        PopulateLocalizedComboBoxes();
 
         var resolutionsWidths = _displayResolutions.Select(res => res.Width).Distinct().ToList();
         var resolutionsHeights = _displayResolutions.Select(res => res.Height).Distinct().ToList();
@@ -61,8 +51,49 @@ public partial class FormSettings : Form
             cmbWidth.Items.Add(new ComboBoxItem<int>(width, width.ToString()));
         foreach (var height in resolutionsHeights)
             cmbHeight.Items.Add(new ComboBoxItem<int>(height, height.ToString()));
+    }
 
-        cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(null, "与主机相同"));
+    /// <summary>
+    /// Rebuilds every localized drop-down with the current language. Replacing
+    /// the item collection (instead of editing Display in place) forces the
+    /// ComboBox to drop its cached item strings, so the drop-down itself shows
+    /// the new language immediately.
+    /// </summary>
+    private void PopulateLocalizedComboBoxes()
+    {
+        var keyboard = GetComboBoxValue<KeyboardMode?>(cmbKeyboardMode);
+        var audio = GetComboBoxValue<AudioPlaybackMode?>(cmbAudioMode);
+        var capture = GetComboBoxValue<bool?>(cmbRedirectAudioCapture);
+        var screen = GetComboBoxValue<ScreenModeOption>(cmbScreenMode);
+        var scale = GetComboBoxValue<uint?>(cmbScaleFactor);
+        var color = GetComboBoxValue<int?>(cmbColorDepth);
+        var auth = GetComboBoxValue<AuthenticationLevel?>(cmbAuthenticationLevel);
+
+        cmbKeyboardMode.Items.Clear();
+        cmbKeyboardMode.Items.Add(new ComboBoxItem<KeyboardMode?>(KeyboardMode.OnLocalComputer, L.KeyboardLocal));
+        cmbKeyboardMode.Items.Add(new ComboBoxItem<KeyboardMode?>(KeyboardMode.OnRemoteComputer, L.KeyboardRemote));
+        cmbKeyboardMode.Items.Add(new ComboBoxItem<KeyboardMode?>(KeyboardMode.InFullScreenOnly, L.KeyboardFullScreen));
+        SetComboBoxValue(cmbKeyboardMode, keyboard);
+
+        cmbAudioMode.Items.Clear();
+        cmbAudioMode.Items.Add(new ComboBoxItem<AudioPlaybackMode?>(AudioPlaybackMode.PlayOnLocal, L.AudioLocal));
+        cmbAudioMode.Items.Add(new ComboBoxItem<AudioPlaybackMode?>(AudioPlaybackMode.PlayOnRemote, L.AudioRemote));
+        cmbAudioMode.Items.Add(new ComboBoxItem<AudioPlaybackMode?>(AudioPlaybackMode.DoNotPlay, L.AudioNone));
+        SetComboBoxValue(cmbAudioMode, audio);
+
+        cmbRedirectAudioCapture.Items.Clear();
+        cmbRedirectAudioCapture.Items.Add(new ComboBoxItem<bool?>(false, L.CaptureNone));
+        cmbRedirectAudioCapture.Items.Add(new ComboBoxItem<bool?>(true, L.CaptureLocal));
+        SetComboBoxValue(cmbRedirectAudioCapture, capture);
+
+        cmbScreenMode.Items.Clear();
+        cmbScreenMode.Items.Add(new ComboBoxItem<ScreenModeOption>(ScreenModeOption.Windowed, L.Windowed));
+        cmbScreenMode.Items.Add(new ComboBoxItem<ScreenModeOption>(ScreenModeOption.FullScreen, L.FullScreen));
+        cmbScreenMode.Items.Add(new ComboBoxItem<ScreenModeOption>(ScreenModeOption.UseAllMonitors, L.AllMonitors));
+        SetComboBoxValue(cmbScreenMode, screen);
+
+        cmbScaleFactor.Items.Clear();
+        cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(null, L.SameAsHost));
         cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(100, "100%"));
         cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(125, "125%"));
         cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(150, "150%"));
@@ -72,26 +103,88 @@ public partial class FormSettings : Form
         cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(300, "300%"));
         cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(400, "400%"));
         cmbScaleFactor.Items.Add(new ComboBoxItem<uint?>(500, "500%"));
-        cmbScaleFactor.SelectedIndex = 0;
+        SetComboBoxValue(cmbScaleFactor, scale);
 
-        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(15, "增强色（15 位）"));
-        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(16, "增强色（16 位）"));
-        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(24, "真彩色（24 位）"));
-        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(32, "最高质量（32 位）"));
-        cmbColorDepth.SelectedIndex = 0;
+        cmbColorDepth.Items.Clear();
+        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(15, L.HighColor15));
+        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(16, L.HighColor16));
+        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(24, L.TrueColor24));
+        cmbColorDepth.Items.Add(new ComboBoxItem<int?>(32, L.Highest32));
+        SetComboBoxValue(cmbColorDepth, color);
 
-        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.ConnectWithoutWarning, "连接时不警告"));
-        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.DoNotConnect, "不连接"));
-        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.WarnUser, "警告用户"));
-        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.NoRequirement, "无要求"));
-        cmbAuthenticationLevel.SelectedIndex = 0;
+        cmbAuthenticationLevel.Items.Clear();
+        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.ConnectWithoutWarning, L.AuthConnect));
+        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.DoNotConnect, L.AuthDoNotConnect));
+        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.WarnUser, L.AuthWarn));
+        cmbAuthenticationLevel.Items.Add(new ComboBoxItem<AuthenticationLevel?>(AuthenticationLevel.NoRequirement, L.AuthNoRequirement));
+        SetComboBoxValue(cmbAuthenticationLevel, auth);
+    }
+
+    private void ApplyLanguage()
+    {
+        UpdateSettingsTitle();
+        lblLanguage.Text = L.Language;
+        lblKeyboardMode.Text = L.WindowsKey;
+        lblRedirectAudioCapture.Text = L.AudioInput;
+        lblAudioPlaybackMode.Text = L.Playback;
+        lblRedirectDrives.Text = L.LocalDrives;
+        grpServerAuthentication.Text = L.ServerAuthentication;
+        lblAuthenticationLevel.Text = L.InvalidCertificate;
+        grpRedirection.Text = L.Redirection;
+        chkRedirectSmartCards.Text = L.RedirectSmartCards;
+        chkRedirectPrinters.Text = L.RedirectPrinters;
+        chkRedirectClipboard.Text = L.RedirectClipboard;
+        grpDisplay.Text = L.Display;
+        lblSizing.Text = L.ScreenScaling;
+        chkEnableBitmapPersistence.Text = L.BitmapPersistence;
+        chkEnableCompression.Text = L.Compression;
+        lblScreenMode.Text = L.ScreenMode;
+        chkAutoResize.Text = L.AutoResize;
+        chkSmartSizing.Text = L.SmartSizing;
+        lblScaleFactor.Text = L.DpiScale;
+        lblColorDepth.Text = L.ColorDepth;
+        lblWidthHeight.Text = L.WidthHeight;
+        grpConnection.Text = L.ConnectionGroup;
+        lblAlias.Text = L.Alias;
+        lblPassword.Text = L.Password;
+        chkSavePassword.Text = L.SavePassword;
+        chkEnableCredSsp.Text = L.CredSsp;
+        lblUsername.Text = L.Username;
+        lblHostname.Text = L.HostAddress;
+        btnSave.Text = L.Save;
+        btnCancel.Text = L.Cancel;
+        btnConnect.Text = L.Connect;
+        btnAbout.Text = L.About;
+        grpExperience.Text = L.Experience;
+        chkPinConnectionBar.Text = L.PinConnectionBar;
+        chkDisplayConnectionBar.Text = L.ShowConnectionBar;
+        lbBadgeColor.Text = L.BadgeColor;
+
+        LocalizeComboBoxItems();
+    }
+
+    private void UpdateSettingsTitle()
+        => Text = L.SettingsTitle(tbAlias.Text);
+
+    private void LocalizeComboBoxItems()
+        => PopulateLocalizedComboBoxes();
+
+    private void cmbLanguage_SelectionChangeCommitted(object? sender, EventArgs e)
+    {
+        var language = cmbLanguage.SelectedIndex == 1 ? AppLanguage.English : AppLanguage.Chinese;
+        LocalizationService.SetLanguage(language);
+        ApplyLanguage();
+    }
+
+    private void btnAbout_Click(object? sender, EventArgs e)
+    {
+        using var aboutDialog = new FormAbout(Icon);
+        aboutDialog.ShowDialog(this);
     }
 
     private void LoadConnectionSettingsToUi(ConnectionSettings settings)
     {
-        Text = string.IsNullOrEmpty(settings.Alias)
-            ? "设置 - RDPocket"
-            : $"设置（{settings.Alias}）- RDPocket";
+        UpdateSettingsTitle();
 
         var recentConnections = RecentConnectionsService.LoadAll()
             .OrderByDescending(x => x.LastConnected)
@@ -400,21 +493,19 @@ public partial class FormSettings : Form
         if (!connectionSettings.IsValid())
         {
             var validationErrors = connectionSettings.Validate();
-            var errorMessage = $"""
-                连接设置无效，原因如下：
+            var errorMessage = L.InvalidSettingsBody(validationErrors);
 
-                {string.Join(Environment.NewLine, validationErrors.Select(err => $"- {err}"))}
-                """;
-
-            MessageBox.Show(this, errorMessage, "连接设置无效", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, errorMessage, L.InvalidSettingsTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             e.Cancel = true;
             return;
         }
 
-        // Apply the edited settings and persist everything to the vault. Other
-        // settings are always saved; the password is saved only when checked.
+        // Always apply the edited values in memory so the caller can use them
+        // (e.g. a temporary connection). Only the explicit "保存" button
+        // (DialogResult.Yes) writes the connection to the vault; clicking
+        // "连接" (DialogResult.OK) is a one-off connection and is not saved.
         UpdatedSettings.Connection = connectionSettings;
-        if (!string.IsNullOrWhiteSpace(connectionSettings.Hostname))
+        if (DialogResult == DialogResult.Yes && !string.IsNullOrWhiteSpace(connectionSettings.Hostname))
             RecentConnectionsService.AddOrUpdate(connectionSettings, chkSavePassword.Checked);
     }
 
@@ -436,7 +527,7 @@ public partial class FormSettings : Form
 
     private class ComboBoxItem<T>
     {
-        public string Display { get; }
+        public string Display { get; set; }
 
         public T Value { get; }
 

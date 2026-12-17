@@ -49,6 +49,23 @@ internal static class WindowPersistenceService
             window.WindowState = FormWindowState.Maximized;
     }
 
+    /// <summary>
+    /// Centers the window on the monitor it currently sits on, using the
+    /// working area (same behaviour as FormStartPosition.CenterScreen) so the
+    /// taskbar is not covered.
+    /// </summary>
+    public static void CenterOnCurrentScreen(this Form window)
+    {
+        var screen = Screen.FromControl(window) ?? Screen.PrimaryScreen;
+        if (screen == null)
+            return;
+
+        var area = screen.WorkingArea;
+        window.StartPosition = FormStartPosition.Manual;
+        window.Left = area.Left + (area.Width - window.Width) / 2;
+        window.Top = area.Top + (area.Height - window.Height) / 2;
+    }
+
     public static WindowSettings GetWindowSettings(this Form window)
     {
         var windowSettings = new WindowSettings

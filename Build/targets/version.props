@@ -13,8 +13,13 @@
 		<Tags></Tags>
 		<PackageDescription>$(Description)</PackageDescription>
 
-		<Version>0.0.0.0</Version>
-		<FileVersion>0.0.0.0</FileVersion>
+		<!-- 对外版本与内部版本号：对外版本始终显示为 PublicVersion；内部版本号
+		     每次编译前手动 +1，它进入程序集版本第四位，并被并入 MSI 的 ProductCode，
+		     使新安装包可以直接覆盖旧安装（无需先卸载）。 -->
+		<PublicVersion>1.1.1</PublicVersion>
+		<BuildNumber>4</BuildNumber>
+		<Version>$(PublicVersion).$(BuildNumber)</Version>
+		<FileVersion>$(PublicVersion).$(BuildNumber)</FileVersion>
 		<AssemblyVersion>$(FileVersion)</AssemblyVersion>
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 

@@ -70,6 +70,7 @@ namespace FluentRDP.UI
             lblAlias = new System.Windows.Forms.Label();
             tbAlias = new System.Windows.Forms.TextBox();
             chkSavePassword = new System.Windows.Forms.CheckBox();
+            btnSave = new System.Windows.Forms.Button();
             btnCancel = new System.Windows.Forms.Button();
             grpExperience = new System.Windows.Forms.GroupBox();
             tbBadgeColor = new System.Windows.Forms.TextBox();
@@ -79,6 +80,9 @@ namespace FluentRDP.UI
             chkDisplayConnectionBar = new System.Windows.Forms.CheckBox();
             lbBadgeColor = new System.Windows.Forms.Label();
             btnConnect = new System.Windows.Forms.Button();
+            btnAbout = new System.Windows.Forms.Button();
+            lblLanguage = new System.Windows.Forms.Label();
+            cmbLanguage = new System.Windows.Forms.ComboBox();
             grpServerAuthentication.SuspendLayout();
             grpRedirection.SuspendLayout();
             grpDisplay.SuspendLayout();
@@ -511,9 +515,20 @@ namespace FluentRDP.UI
             lblHostname.Size = new System.Drawing.Size(65, 15);
             lblHostname.TabIndex = 2;
             lblHostname.Text = "主机地址：";
-            // 
+            //
+            // btnSave
+            //
+            btnSave.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+            btnSave.DialogResult = System.Windows.Forms.DialogResult.Yes;
+            btnSave.Location = new System.Drawing.Point(444, 410);
+            btnSave.Name = "btnSave";
+            btnSave.Size = new System.Drawing.Size(75, 23);
+            btnSave.TabIndex = 9;
+            btnSave.Text = "保存";
+            btnSave.UseVisualStyleBackColor = true;
+            //
             // btnCancel
-            // 
+            //
             btnCancel.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
             btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             btnCancel.Location = new System.Drawing.Point(600, 410);
@@ -602,16 +617,49 @@ namespace FluentRDP.UI
             btnConnect.TabIndex = 5;
             btnConnect.Text = "连接";
             btnConnect.UseVisualStyleBackColor = true;
-            // 
+            //
+            // lblLanguage
+            //
+            lblLanguage.AutoSize = false;
+            lblLanguage.Location = new System.Drawing.Point(10, 414);
+            lblLanguage.Name = "lblLanguage";
+            lblLanguage.Size = new System.Drawing.Size(78, 15);
+            lblLanguage.TabIndex = 10;
+            lblLanguage.Text = "语言：";
+            //
+            // cmbLanguage
+            //
+            cmbLanguage.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            cmbLanguage.FormattingEnabled = true;
+            cmbLanguage.Location = new System.Drawing.Point(92, 410);
+            cmbLanguage.Name = "cmbLanguage";
+            cmbLanguage.Size = new System.Drawing.Size(130, 23);
+            cmbLanguage.TabIndex = 11;
+            //
+            // btnAbout
+            //
+            btnAbout.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            btnAbout.Location = new System.Drawing.Point(238, 410);
+            btnAbout.Name = "btnAbout";
+            btnAbout.Size = new System.Drawing.Size(90, 23);
+            btnAbout.TabIndex = 12;
+            btnAbout.Text = "关于";
+            btnAbout.UseVisualStyleBackColor = true;
+            btnAbout.Click += btnAbout_Click;
+            //
             // FormSettings
-            // 
+            //
             AcceptButton = btnConnect;
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             CancelButton = btnCancel;
             ClientSize = new System.Drawing.Size(689, 445);
             Controls.Add(btnConnect);
+            Controls.Add(btnAbout);
+            Controls.Add(lblLanguage);
+            Controls.Add(cmbLanguage);
             Controls.Add(grpExperience);
+            Controls.Add(btnSave);
             Controls.Add(btnCancel);
             Controls.Add(grpServerAuthentication);
             Controls.Add(grpRedirection);
@@ -671,6 +719,7 @@ namespace FluentRDP.UI
         private System.Windows.Forms.Label lblUsername;
         private System.Windows.Forms.Label lblHostname;
         private System.Windows.Forms.Button btnCancel;
+        private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Label lblHeight;
         private System.Windows.Forms.Label lblSizing;
         private System.Windows.Forms.ComboBox cmbWidth;
@@ -690,5 +739,8 @@ namespace FluentRDP.UI
         private System.Windows.Forms.TextBox tbBadgeColor;
         private System.Windows.Forms.Label lblAlias;
         private System.Windows.Forms.TextBox tbAlias;
+        private System.Windows.Forms.Label lblLanguage;
+        private System.Windows.Forms.ComboBox cmbLanguage;
+        private System.Windows.Forms.Button btnAbout;
     }
 }

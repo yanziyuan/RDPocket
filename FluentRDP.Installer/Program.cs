@@ -43,7 +43,15 @@ public static class Program
 
         // New UpgradeCode: keeps RDPocket completely separate from upstream FluentRDP.
         var uniqueProductCode = new Guid("BE842EA6-ED32-4B2C-8A5C-68DFD92614B3");
-        var productVersionId = ProductIdFromVersion(version);
+        // The public version stays at 1.1.1 for upgrades/display. The internal
+        // build number (fourth part of the assembly version) only changes the
+        // ProductCode so each build can replace the previous one without an
+        // explicit uninstall first.
+        var fullVersion = ReadAssemblyVersion(publishFolder) ?? new Version(version);
+        var publicVersion = fullVersion.Build >= 0
+            ? new Version(fullVersion.Major, fullVersion.Minor, fullVersion.Build)
+            : new Version(fullVersion.Major, fullVersion.Minor);
+        var productVersionId = ProductIdFromVersion(fullVersion.ToString());
         var productIconFile = Path.Combine(publishFolder, "FluentRDP.ico");
         var productIcon = System.IO.File.Exists(productIconFile) ? productIconFile : null;
 
@@ -61,7 +69,7 @@ public static class Program
             ProductId = productVersionId,
             Description = "RDP client with live window resizing, saved connections and per-machine window memory.",
             EmitConsistentPackageId = true,
-            Version = new Version(version),
+            Version = publicVersion,
             Language = "en-US",
             UI = WUI.WixUI_InstallDir,
             Platform = Platform.x64,
@@ -89,6 +97,26 @@ public static class Program
         project.EnableResilientPackage();
 
         project.BuildMsi();
+    }
+
+    /// <summary>
+    /// Reads the internal build number from the published assembly version.
+    /// The version.props file owns the build number; the installer just uses it.
+    /// </summary>
+    private static Version ReadAssemblyVersion(string publishFolder)
+    {
+        var dll = Path.Combine(publishFolder, "RDPocket.dll");
+        if (!System.IO.File.Exists(dll))
+            return null;
+
+        try
+        {
+            return System.Reflection.AssemblyName.GetAssemblyName(dll).Version;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     /// <summary>

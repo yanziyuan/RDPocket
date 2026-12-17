@@ -18,6 +18,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<EmbeddedResource Include="Assets\Sponsor\alipay-qr.png" LogicalName="RDPocket.Assets.Sponsor.AlipayQr.png" />
+		<EmbeddedResource Include="Assets\Sponsor\wechat-qr.png" LogicalName="RDPocket.Assets.Sponsor.WeChatQr.png" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="Mono.Options" Version="6.12.0.148" />
 	</ItemGroup>
 

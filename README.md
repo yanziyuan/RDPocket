@@ -1,6 +1,6 @@
 # RDPocket
 
-支持窗口实时调整分辨率的 RDP 客户端，内置本地加密连接保险库与每台机器独立的窗口记忆。双击已保存的机器即可免密连接。
+支持窗口实时调整分辨率的 RDP 客户端，带本地加密连接保险库。界面支持中文 / English 切换。
 
 > **Notice / 修改声明**
 >
@@ -10,68 +10,44 @@
 >
 > 本项目基于 Florian Schick 的 FluentRDP（GPL-3.0）修改而来，**分支起点为 FluentRDP v1.2.1**；2026 年由 RDPocket contributors 新增本地加密保险库、别名/端口保存、启动面板卡片与双击免密连接、每台机器独立窗口记忆等功能。原版权声明与 LICENSE 文件保持不变，本分支同样遵循 GPL-3.0。
 
-## 与 FluentRDP 的差异
+## 中文
 
-- **本地连接保险库** — `%AppData%\RDPocket\connections.json` 集中保存别名、主机地址（含端口）、账号、域、窗口状态以及**经 DPAPI 加密的密码**。只有当前 Windows 账户能解密，不再依赖 Windows 凭据管理器。
-- **启动面板** — 所有已保存的机器以卡片形式展示，并随窗口大小自动重排。双击即可用已保存的凭据直接连接。
-- **每台机器独立窗口记忆** — 每台机器各自记住自己的窗口大小和位置，启动面板也单独记忆；连接时不再强制最大化。
-- **端口支持** — 所有位置均支持 `host:port` 与 `[IPv6]:port` 格式，包括凭据保险库。
-- **一次性迁移** — 早期基于 FluentRDP 的版本生成的设置会在首次启动时自动迁移。
-- **不再生成 `.rdp` 文件** — 设置窗口把所有信息写入保险库，新增的「保存密码」复选框决定是否保存密码；其他设置始终保存。
-- **中文界面** — 设置窗口和连接面板已全面简体中文。
+**功能**：窗口大小变化时自动调整远程分辨率；启动面板以卡片展示已保存的机器，双击即可连接；支持别名、`host:port` 与 `[IPv6]:port`；账号与经 DPAPI 加密的密码保存在本机；每台机器各自记住窗口大小和位置；连接面板每次打开在当前显示器居中；中英文界面可在「设置」中切换。
 
-## 继承自 FluentRDP 的功能
+**下载**：从 [Releases](https://github.com/yanziyuan/RDPocket/releases) 获取 `RDPocket-X.X.X-FullSetup.msi`（内置 .NET 运行时）或 `RDPocket-X.X.X-Setup.msi`（需 .NET 10.0）。
 
-- **动态窗口调整** — 窗口大小变化时自动调整远程桌面分辨率。
-- **按 DPI 缩放** — 通过 DPI 缩放调节缩放级别，获得更好的可读性。
-- **RDP 文件支持** — 从标准 `.rdp` 文件加载和保存连接设置。
-- **命令行界面** — 功能完整的 CLI，便于自动化和脚本调用。
-- **现代界面** — 简洁的 Windows 界面，支持高 DPI。
+**使用**：双击 `RDPocket.exe` 打开连接面板；点「设置」或「新建」填写连接信息，用「保存」存入本地保险库，用「连接」临时连接而不保存。密码文件位于 `%AppData%\RDPocket\connections.json`，只能由当前 Windows 账户解密。完整命令行参数见 `RDPocket.exe --help`。
 
-## 安装
+**系统要求**：Windows 10 21H2（Build 19044）/ Windows 11；MSI Full 版无需另装运行时。
 
-### 系统要求
+**构建**：需要 .NET 10 SDK 与 PowerShell，使用 `Build/scripts/fluentrdp.publish.msi.ps1` 生成 Full 与标准版 MSI。
 
-- Windows 11（已实际使用验证）
-- Windows 10（已在 21H2 / Build 19044 上实际使用验证）
-- MSI **Full** 版本内置 .NET 运行时；否则需要 .NET 10.0
-- Microsoft RDP ActiveX 控件（MSTSCLib）—— Windows 自带
+**许可证**：GPL-3.0，详见 [LICENSE](LICENSE)。
 
-### 下载安装包
+**赞助 / 支持**：RDPocket 是免费开源软件，维护和更新需要时间与精力。如果它确实帮到了你，欢迎扫描下面的二维码请我喝杯咖啡；金额随意，你的支持会让我更有动力继续完善。问题反馈：[yanziyuanchn@foxmail.com](mailto:yanziyuanchn@foxmail.com)。谢谢你！—— yanziyuan
 
-从 [Releases](https://github.com/yanziyuan/RDPocket/releases) 页面下载：
+| 支付宝 | 微信支付 |
+| :---: | :---: |
+| <img src="FluentRDP/Assets/Sponsor/alipay-qr.png" width="180" alt="支付宝赞助码"> | <img src="FluentRDP/Assets/Sponsor/wechat-qr.png" width="180" alt="微信赞助码"> |
 
-- **`RDPocket-X.X.X-FullSetup.msi`** — 内置 .NET 运行时的完整安装包
-- **`RDPocket-X.X.X-Setup.msi`** — 标准安装包（需要 .NET 10.0）
+## English
 
-## 使用
+**Features**: live remote resolution changes when the window is resized; a card-based startup picker where double-click connects instantly; aliases plus `host:port` and `[IPv6]:port` support; accounts and DPAPI-encrypted passwords stored locally; per-machine window size and position memory; the picker opens centered on the current monitor; Chinese / English UI switch in Settings.
 
-运行 `RDPocket.exe --help` 查看全部命令行选项，或直接双击 `RDPocket.exe` 打开连接面板。
+**Download**: grab `RDPocket-X.X.X-FullSetup.msi` (bundled .NET runtime) or `RDPocket-X.X.X-Setup.msi` (needs .NET 10.0) from [Releases](https://github.com/yanziyuan/RDPocket/releases).
 
-已保存的连接位于 `%AppData%\RDPocket\`。`connections.json` 中的密码字段使用 Windows DPAPI 加密——将该文件复制到其他 Windows 账户或机器上，密码将无法解密。
+**Usage**: double-click `RDPocket.exe` to open the picker; use Settings / New to enter connection details. Save writes to the local vault, while Connect makes a one-off connection without saving. The vault lives at `%AppData%\RDPocket\connections.json` and can only be decrypted by the current Windows account. Run `RDPocket.exe --help` for all CLI options.
 
-## 从源码构建
+**Requirements**: Windows 10 21H2 (Build 19044) / Windows 11; the Full MSI needs no separate runtime.
 
-需要：.NET 10.0 SDK、Windows、PowerShell。
+**Build**: .NET 10 SDK and PowerShell required; run `Build/scripts/fluentrdp.publish.msi.ps1` to build the Full and standard MSI packages.
 
-```powershell
-git clone https://github.com/yanziyuan/RDPocket.git
-cd RDPocket
-Build/scripts/fluentrdp.build.ps1
-```
+**License**: GPL-3.0, see [LICENSE](LICENSE).
 
-生成 MSI：
+**Support**: RDPocket is free and open source. Maintenance and updates take time. If it has been useful to you, feel free to scan the QR codes below and buy me a coffee — any amount is appreciated. Bug reports and suggestions: [yanziyuanchn@foxmail.com](mailto:yanziyuanchn@foxmail.com). Thank you! — yanziyuan
 
-```powershell
-Build/scripts/fluentrdp.publish.msi.ps1 -version 1.0.0 -runtime win-x64 -publishFolder out-msi
-```
+| Alipay | WeChat Pay |
+| :---: | :---: |
+| <img src="FluentRDP/Assets/Sponsor/alipay-qr.png" width="180" alt="Alipay sponsor QR code"> | <img src="FluentRDP/Assets/Sponsor/wechat-qr.png" width="180" alt="WeChat Pay sponsor QR code"> |
 
-The build scripts keep their original `fluentrdp.*` filenames for compatibility with the upstream project layout.
-
-## 许可证
-
-GPL-3.0，详见 [LICENSE](LICENSE)。
-
-## Acknowledgments
-
-RDPocket uses the Microsoft RDP ActiveX Control (MSTSCLib) for RDP connectivity and is based on the original work of Florian Schick.
+Detailed change history is recorded in commit messages and GitHub Releases, not in this README.

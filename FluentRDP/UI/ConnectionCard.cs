@@ -1,4 +1,5 @@
 using FluentRDP.Configuration;
+using FluentRDP.Services;
 using System;
 using System.ComponentModel;
 using System.Drawing;
@@ -132,7 +133,7 @@ internal sealed class ConnectionCard : Control
         var lastColon = host.LastIndexOf(':');
         if (lastColon > 0 && !host.EndsWith("]") && int.TryParse(host[(lastColon + 1)..], out var parsed))
             port = parsed;
-        return port == 3389 ? "RDP · 默认端口" : $"RDP · 端口 {port}";
+        return port == 3389 ? L.DefaultPort : L.Port(port);
     }
 
     private static GraphicsPath RoundedRectangle(Rectangle r, int radius)
