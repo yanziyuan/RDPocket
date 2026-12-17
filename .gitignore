@@ -14,6 +14,10 @@
 
 # Build results
 *.msi
+*.zip
+/out-msi/
+/out-msi-standard/
+/out-portable/
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/

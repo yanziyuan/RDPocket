@@ -16,16 +16,17 @@ namespace FluentRDP.Services;
 internal static class RecentConnectionsService
 {
     private static readonly string _recentConnectionsDirectory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "RDPocket",
+        AppPaths.DataDirectory,
         "Recent"
     );
 
-    private static readonly string _legacyFluentRdpDirectory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "FluentRDP",
-        "Recent"
-    );
+    private static readonly string _legacyFluentRdpDirectory = AppPaths.IsPortable
+        ? Path.Combine(AppPaths.DataDirectory, "Recent")
+        : Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "FluentRDP",
+            "Recent"
+        );
 
     /// <summary>
     /// Loads every connection from the vault, restoring the full parameter set.

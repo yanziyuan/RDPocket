@@ -14,13 +14,13 @@
 
 **功能**：窗口大小变化时自动调整远程分辨率；启动面板以卡片展示已保存的机器，双击即可连接；支持别名、`host:port` 与 `[IPv6]:port`；账号与经 DPAPI 加密的密码保存在本机；每台机器各自记住窗口大小和位置；连接面板每次打开在当前显示器居中；中英文界面可在「设置」中切换。
 
-**下载**：从 [Releases](https://github.com/yanziyuan/RDPocket/releases) 获取 `RDPocket-X.X.X-FullSetup.msi`（内置 .NET 运行时）或 `RDPocket-X.X.X-Setup.msi`（需 .NET 10.0）。
+**下载**：从 [Releases](https://github.com/yanziyuan/RDPocket/releases) 获取 `RDPocket-X.X.X-FullSetup.msi`（内置 .NET 运行时）、`RDPocket-X.X.X-Setup.msi`（需 .NET 10.0）或 `RDPocket-X.X.X-Portable.zip`（绿色免安装，内置运行时）。
 
-**使用**：双击 `RDPocket.exe` 打开连接面板；点「设置」或「新建」填写连接信息，用「保存」存入本地保险库，用「连接」临时连接而不保存。密码文件位于 `%AppData%\RDPocket\connections.json`，只能由当前 Windows 账户解密。完整命令行参数见 `RDPocket.exe --help`。
+**使用**：双击 `RDPocket.exe` 打开连接面板；点「设置」或「新建」填写连接信息，用「保存」存入本地保险库，用「连接」临时连接而不保存。密码由 Windows DPAPI 按当前账户加密；安装版保存在 `%AppData%\RDPocket`，绿色版所有数据保存在解压目录的 `RDPocketData` 文件夹（请勿删除 `portable.txt`）。换 Windows 账户后密码需重新输入。完整命令行参数见 `RDPocket.exe --help`。
 
-**系统要求**：Windows 10 21H2（Build 19044）/ Windows 11；MSI Full 版无需另装运行时。
+**系统要求**：Windows 10 21H2（Build 19044）/ Windows 11；MSI Full 版与绿色版无需另装运行时。
 
-**构建**：需要 .NET 10 SDK 与 PowerShell，使用 `Build/scripts/fluentrdp.publish.msi.ps1` 生成 Full 与标准版 MSI。
+**构建**：需要 .NET 10 SDK 与 PowerShell，使用 `Build/scripts/fluentrdp.publish.msi.ps1` 生成 Full 与标准版 MSI，使用 `Build/scripts/fluentrdp.publish.portable.ps1` 生成绿色 zip。
 
 **许可证**：GPL-3.0，详见 [LICENSE](LICENSE)。
 
@@ -34,13 +34,13 @@
 
 **Features**: live remote resolution changes when the window is resized; a card-based startup picker where double-click connects instantly; aliases plus `host:port` and `[IPv6]:port` support; accounts and DPAPI-encrypted passwords stored locally; per-machine window size and position memory; the picker opens centered on the current monitor; Chinese / English UI switch in Settings.
 
-**Download**: grab `RDPocket-X.X.X-FullSetup.msi` (bundled .NET runtime) or `RDPocket-X.X.X-Setup.msi` (needs .NET 10.0) from [Releases](https://github.com/yanziyuan/RDPocket/releases).
+**Download**: grab `RDPocket-X.X.X-FullSetup.msi` (bundled .NET runtime), `RDPocket-X.X.X-Setup.msi` (needs .NET 10.0) or `RDPocket-X.X.X-Portable.zip` (portable, bundled runtime) from [Releases](https://github.com/yanziyuan/RDPocket/releases).
 
-**Usage**: double-click `RDPocket.exe` to open the picker; use Settings / New to enter connection details. Save writes to the local vault, while Connect makes a one-off connection without saving. The vault lives at `%AppData%\RDPocket\connections.json` and can only be decrypted by the current Windows account. Run `RDPocket.exe --help` for all CLI options.
+**Usage**: double-click `RDPocket.exe` to open the picker; use Settings / New to enter connection details. Save writes to the local vault, while Connect makes a one-off connection without saving. Passwords are encrypted with Windows DPAPI for the current account: installed builds use `%AppData%\RDPocket`, while portable builds keep all generated data in `RDPocketData` next to the executable (keep `portable.txt`). Passwords must be re-entered under another Windows account. Run `RDPocket.exe --help` for all CLI options.
 
-**Requirements**: Windows 10 21H2 (Build 19044) / Windows 11; the Full MSI needs no separate runtime.
+**Requirements**: Windows 10 21H2 (Build 19044) / Windows 11; the Full MSI and portable zip need no separate runtime.
 
-**Build**: .NET 10 SDK and PowerShell required; run `Build/scripts/fluentrdp.publish.msi.ps1` to build the Full and standard MSI packages.
+**Build**: .NET 10 SDK and PowerShell required; run `Build/scripts/fluentrdp.publish.msi.ps1` for the Full and standard MSI packages, or `Build/scripts/fluentrdp.publish.portable.ps1` for the portable zip.
 
 **License**: GPL-3.0, see [LICENSE](LICENSE).
 
