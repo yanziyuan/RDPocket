@@ -12,22 +12,23 @@ namespace FluentRDP.Services;
 /// <summary>
 /// Single local vault for every saved connection: alias, host (including port),
 /// account, DPAPI-encrypted password and the per-machine window state.
-/// Everything lives in %AppData%\RDPocket\connections.json so passwords never
-/// depend on the Windows Credential Manager (whose DomainPassword blobs cannot
-/// be read back on Windows 10/11).
+/// Everything lives in the application data directory: RDPocketData next to
+/// the executable in portable builds, %AppData%\RDPocket in installed builds.
+/// Passwords never depend on the Windows Credential Manager (whose
+/// DomainPassword blobs cannot be read back on Windows 10/11).
 /// </summary>
 internal static class ConnectionsStoreService
 {
-    private static readonly string VaultDirectory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "RDPocket");
+    private static readonly string VaultDirectory = AppPaths.DataDirectory;
 
     private static readonly string VaultFile = Path.Combine(VaultDirectory, "connections.json");
 
-    private static readonly string LegacyVaultFile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "FluentRDP",
-        "connections.json");
+    private static readonly string? LegacyVaultFile = AppPaths.IsPortable
+        ? null
+        : Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "FluentRDP",
+            "connections.json");
 
     static ConnectionsStoreService()
     {
@@ -36,7 +37,7 @@ internal static class ConnectionsStoreService
         // passwords remain readable after the rename.
         try
         {
-            if (!File.Exists(VaultFile) && File.Exists(LegacyVaultFile))
+            if (LegacyVaultFile != null && !File.Exists(VaultFile) && File.Exists(LegacyVaultFile))
             {
                 Directory.CreateDirectory(VaultDirectory);
                 File.Copy(LegacyVaultFile, VaultFile, overwrite: false);

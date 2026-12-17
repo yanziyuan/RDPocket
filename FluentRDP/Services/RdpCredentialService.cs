@@ -6,8 +6,8 @@ using System.Text;
 namespace FluentRDP.Services;
 
 /// <summary>
-/// Stores connection passwords in the local encrypted vault
-/// (%AppData%\RDPocket\connections.json) using Windows DPAPI.
+/// Stores connection passwords in the local encrypted vault (the application
+/// data directory, or RDPocketData in portable builds) using Windows DPAPI.
 ///
 /// Windows protects CRED_TYPE_DOMAIN_PASSWORD blobs with LSA, so a program can
 /// never read the plaintext back (CredRead returns CredentialBlobSize = 0).

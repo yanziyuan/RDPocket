@@ -18,9 +18,7 @@ internal enum AppLanguage
 /// </summary>
 internal static class LocalizationService
 {
-    private static readonly string PreferencesDirectory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "RDPocket");
+    private static readonly string PreferencesDirectory = AppPaths.DataDirectory;
 
     private static readonly string PreferencesFile = Path.Combine(PreferencesDirectory, "preferences.json");
 
